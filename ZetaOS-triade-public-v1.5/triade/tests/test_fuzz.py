@@ -194,7 +194,7 @@ class FuzzTrials(unittest.TestCase):
         import tempfile
         from triade.journal import Journal, JournalError
         rng = random.Random(SEED + 3)
-        tmp = tempfile.mkdtemp(prefix="triale-fuzz-")
+        tmp = tempfile.mkdtemp(prefix="triade-fuzz-")
         home = os.path.join(tmp, "h")
         j = Journal(home, fsync="never")
         with j:

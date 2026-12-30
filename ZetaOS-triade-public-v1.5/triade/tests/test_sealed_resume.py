@@ -16,7 +16,7 @@ from triade.journal import Journal, ZERO
 
 class SealedResumeTrials(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="triale-sealed-resume-")
+        self.tmp = tempfile.mkdtemp(prefix="triade-sealed-resume-")
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)

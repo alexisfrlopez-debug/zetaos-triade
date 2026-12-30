@@ -619,6 +619,15 @@ class TestCliV2(unittest.TestCase):
             self.assertEqual(cli("proof", "1", "--out", pf).returncode, 0)
             self.assertEqual(cli("verify-proof", pf, "--pubkey", pub).returncode, 0)
             self.assertNotEqual(cli("verify-proof", pf, "--pubkey", "00" * 32).returncode, 0)
+            # un TIERS n'a aucun domicile : la preuve et la clé publique suffisent (défaut nommé en écrivant le quickstart
+            # public : la référence exigeait un domicile) · a THIRD PARTY has no home: the proof and the public key are enough
+            # (a fault named while writing the public quickstart: the reference demanded a home)
+            nowhere = os.path.join(d, "no-such-home")
+            third = subprocess.run([sys.executable, "-m", "triade", "--home", nowhere, "verify-proof", pf, "--pubkey", pub], cwd=ROOT, env=env, capture_output=True, text=True)
+            self.assertEqual(third.returncode, 0, third.stderr)
+            self.assertTrue(json.loads(third.stdout)["ok"])
+            third_bad = subprocess.run([sys.executable, "-m", "triade", "--home", nowhere, "verify-proof", pf, "--pubkey", "00" * 32], cwd=ROOT, env=env, capture_output=True, text=True)
+            self.assertNotEqual(third_bad.returncode, 0)
             # la voie Python pur se choisit explicitement, jamais par l'environnement · the pure route is chosen explicitly, never by the environment
             r = subprocess.run([sys.executable, "-m", "triade", "--backend", "python", "--home", home, "doctor"], cwd=ROOT, env=env, capture_output=True, text=True)
             out = json.loads(r.stdout)

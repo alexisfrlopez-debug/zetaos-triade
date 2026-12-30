@@ -29,7 +29,7 @@ python3 conformity/run.py        # sortie 0 : conformité tenue · exit 0: confo
 python3 triade/tests/run.py      # la suite est aussi une épreuve du harnais · the suite is also a harness trial
 ```
 
-**Une autre implantation · another implementation.** Chaque fichier de `vectors/` est autonome et lisible en tout langage. **L'implantation Rust du cœur (`triade-rs/`) tient la suite depuis le 30/12/2026** — `triade-rs conformity --vectors conformity/vectors` rend son verdict (66 contrôles, octet pour octet, aucun refus manquant). · **The core's Rust implementation (`triade-rs/`) holds the suite since 30/12/2026** — `triade-rs conformity --vectors conformity/vectors` returns its verdict (66 checks, byte for byte, no refusal missing).
+**Une autre implantation · another implementation.** Chaque fichier de `vectors/` est autonome et lisible en tout langage. **L'implantation Rust du cœur (`triade-rs/`) tient la suite depuis le 30/12/2026** — `triade-rs conformity --vectors conformity/vectors` rend son verdict (77 contrôles, octet pour octet, aucun refus manquant). · **The core's Rust implementation (`triade-rs/`) holds the suite since 30/12/2026** — `triade-rs conformity --vectors conformity/vectors` returns its verdict (77 checks, byte for byte, no refusal missing).
 
 | Fichier · File | Ce qu'il juge · What it judges |
 |---|---|
@@ -38,6 +38,7 @@ python3 triade/tests/run.py      # la suite est aussi une épreuve du harnais ·
 | `vectors/domain-hash.json` | `H_dom(tag, données) = SHA-256("TRIADE-v2/" ‖ tag ‖ 0x00 ‖ données)` sur cinq rôles |
 | `vectors/merkle.json` | Racines et preuves d'inclusion ; un niveau impair double son dernier nœud |
 | `vectors/chain.json` | Le chaînage : `{seq, ts, type, stream, payload}` → `H_dom("entry", prev ‖ corps_canonique)`, `prev` enchaîné du hachage précédent, genèse sur soixante-quatre zéros |
+| `vectors/identity.json` | **Les domaines d'identité GELÉS** (`triale-rotation-v1`, `triale-identity-entry-v1` — orthographe historique, signée dans la déclaration de rotation ancrée au registre, indice 4638315781) : la signature et l'empreinte reproduites sous le domaine gelé, la forme « corrigée » `triade-` **refusée** · **The FROZEN identity domains** (historical spelling, signed in the rotation statement anchored at the log, index 4638315781): signature and hash reproduced under the frozen domain, the "corrected" form `triade-` **refused** |
 
 Une implantation Rust, Go ou autre lit les vecteurs, calcule, compare : aucun écart n'est tolerable, aucun refus manquant. L'implantation de référence est **gelée de fait** sur ces valeurs ; si une évolution du cœur les faisait diverger, l'épreuve échouerait — c'est le but.
 
@@ -46,4 +47,5 @@ A Rust, Go or other implementation reads the vectors, computes, compares: no div
 ## Le gel, consigné · The freeze, recorded
 
 - Décision de la direction du 30/12/2026 (journal du projet, entrée 33) : deux branches (agents IA, joueurs), l'implantation **Rust** pour la branche agents, **Python** pour la branche joueurs, **Go** en adoption conditionnelle seulement ; suite de conformité extraite et format 2 gelé ; première ancre déposée au registre public de transparence.
+- Neuvième session (30/12/2026), à la suite de la cinquième évaluation externe : les domaines d'identité sont épinglés par `vectors/identity.json` — onze contrôles d'identité, dits à part des 42 contrôles gelés et des 24 contrôles adversariaux : la suite tient 77 contrôles au total · Ninth session (30/12/2026), after the fifth external evaluation: the identity domains are pinned by `vectors/identity.json` — eleven identity checks, told apart from the 42 frozen checks and the 24 adversarial checks: the suite holds 77 checks in all
 - Leadership decision of 30/12/2026 (project journal, entry 33): two branches (AI agents, gamers), the **Rust** implementation for the agents branch, **Python** for the gamers branch, **Go** as a conditional adoption only; conformity suite extracted and format 2 frozen; first anchor laid at the public transparency log.

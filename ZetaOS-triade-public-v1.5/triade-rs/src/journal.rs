@@ -263,18 +263,24 @@ pub fn verify_home_with(home: &Path, expected_pubkey: Option<&[u8; 32]>) -> Resu
             rep.entries += 1;
         }
         if let Some(m) = sealed_by_seg.get(seg) {
+            // un champ ABSENT du manifeste vaut une valeur vide : le désaccord se nomme et le rapport se rend, comme la
+            // référence — un manifeste forgé ne doit pas interrompre la lecture sans verdict (l'épreuve différentielle
+            // nomma l'écart : le Rust s'arrêtait à « champ absent », le Python disait racine et hachage en désaccord)
+            // a field MISSING from the manifest is worth an empty value: the mismatch is named and the report is returned,
+            // as the reference does — a forged manifest must not interrupt the reading without a verdict (the differential
+            // trial named the gap: Rust stopped at "field missing", Python said root and hash in disagreement)
             let digest = hex::encode(sha256(&data));
-            if str_field(m, "sha256")? != digest {
+            if str_field(m, "sha256").unwrap_or_default() != digest {
                 errors.push(format!("seg {} : désaccord d'empreinte du fichier scellé (segment scellé réécrit) · sealed file digest mismatch (rewritten sealed segment)", seg));
                 ok = false;
             }
-            if first_hash.as_deref() != Some(str_field(m, "first_hash")?) || last_hash.as_deref() != Some(str_field(m, "last_hash")?) || count != int_field(m, "entries")? {
+            if first_hash.as_deref() != Some(str_field(m, "first_hash").unwrap_or_default()) || last_hash.as_deref() != Some(str_field(m, "last_hash").unwrap_or_default()) || count != int_field(m, "entries").unwrap_or(-1) {
                 errors.push(format!("seg {} : désaccord des bornes du scellé · sealed bounds mismatch", seg));
                 ok = false;
             }
             let hashes: Vec<String> = objs.iter().map(|o| str_field(o, "hash").unwrap_or_default().to_string()).collect();
             let root = merkle::root_of(&hashes).map_err(|e| e.0)?;
-            if str_field(m, "merkle_root")? != hex::encode(root) {
+            if str_field(m, "merkle_root").unwrap_or_default() != hex::encode(root) {
                 errors.push(format!("seg {} : désaccord de racine de Merkle (segment scellé réécrit ou manifeste forgé) · Merkle root mismatch (sealed segment rewritten or manifest forged)", seg));
                 ok = false;
             }
@@ -293,13 +299,18 @@ pub fn verify_home_with(home: &Path, expected_pubkey: Option<&[u8; 32]>) -> Resu
     };
     let mut prev_m = ZERO.to_string();
     for m in &manifests {
-        let seg = int_field(m, "seg")?;
-        if str_field(m, "prev_manifest")? != prev_m {
-            errors.push(format!("manifeste seg {} : désaccord de manifeste précédent · prev_manifest mismatch", seg));
+        // un champ absent vaut une chaîne vide : le désaccord se nomme, le rapport se rend (parité avec la référence,
+        // nommée par l'épreuve différentielle) · a missing field is worth an empty string: the mismatch is named, the report
+        // is returned (parity with the reference, named by the differential trial)
+        let seg = int_field(m, "seg").unwrap_or(-1);
+        let m_prev = str_field(m, "prev_manifest").unwrap_or_default().to_string();
+        let m_hash = str_field(m, "hash").unwrap_or_default().to_string();
+        if m_prev != prev_m {
+            errors.push(format!("manifeste seg {} : désaccord de manifeste précédent · manifest seg {}: prev_manifest mismatch", seg, seg));
             ok = false;
         }
         let body = manifest_body(m).ok_or_else(|| format!("manifest seg {} is not an object", seg))?;
-        if manifest_hash(str_field(m, "prev_manifest")?, &body) != str_field(m, "hash")? {
+        if manifest_hash(&m_prev, &body) != m_hash {
             errors.push(format!("manifeste seg {} : désaccord de hachage · manifest seg {}: hash mismatch", seg, seg));
             ok = false;
         }
@@ -309,13 +320,13 @@ pub fn verify_home_with(home: &Path, expected_pubkey: Option<&[u8; 32]>) -> Resu
                 ok = false;
                 // comme la référence : le hachage chaîne et la signature se disent, même sans clé pour l'éprouver
                 // as the reference: the hash chains and the signature is told, even without a key to prove it
-                prev_m = str_field(m, "hash")?.to_string();
+                prev_m = m_hash.clone();
                 rep.last_manifest_hash = prev_m.clone();
                 rep.signed = true;
                 continue;
             };
             let sig_hex = sig.as_str().unwrap_or_default();
-            let msg = hex::decode(str_field(m, "hash")?).unwrap_or_default();
+            let msg = hex::decode(&m_hash).unwrap_or_default();
             let valid = hex::decode(sig_hex)
                 .ok()
                 .filter(|b| b.len() == 64)
@@ -330,7 +341,7 @@ pub fn verify_home_with(home: &Path, expected_pubkey: Option<&[u8; 32]>) -> Resu
                 ok = false;
             }
         }
-        prev_m = str_field(m, "hash")?.to_string();
+        prev_m = m_hash.clone();
         rep.last_manifest_hash = prev_m.clone();
         if m.get("sig").is_some() {
             rep.signed = true;
@@ -339,8 +350,8 @@ pub fn verify_home_with(home: &Path, expected_pubkey: Option<&[u8; 32]>) -> Resu
     rep.head_seq = last_seq_seen;
     rep.head_hash = last_hash_seen;
     if rep.head_seq == 0 && !manifests.is_empty() {
-        rep.head_seq = int_field(manifests.last().unwrap(), "last_seq")?;
-        rep.head_hash = str_field(manifests.last().unwrap(), "last_hash")?.to_string();
+        rep.head_seq = int_field(manifests.last().unwrap(), "last_seq").unwrap_or(0);
+        rep.head_hash = str_field(manifests.last().unwrap(), "last_hash").unwrap_or_default().to_string();
     }
     rep.errors = errors;
     rep.ok = ok;

@@ -17,6 +17,7 @@ use crate::json::{canonical_json, parse_json, Error as JsonError, Value};
 use crate::merkle;
 use crate::primitives::*;
 use crate::{entry_hash, manifest_hash};
+use crate::identity::{check_signed, ENTRY_DOMAIN, STATEMENT_DOMAIN};
 use std::path::Path;
 
 /// Le verdict de la suite · the suite's verdict.
@@ -29,10 +30,17 @@ pub struct Verdict {
 
 impl Verdict {
     pub fn to_value(&self) -> Value {
+        // trois familles, dites séparément : le gel du format 2 (42) reste ce qu'il était à v2.0.0 · three families, told apart: format 2's freeze (42) stays what it was at v2.0.0
+        let identity = self.checks.iter().filter(|c| c.1 && c.0.starts_with("identity.")).count() as i64;
+        let adversarial = self.checks.iter().filter(|c| c.1 && c.0.starts_with("adversarial")).count() as i64;
+        let total_held = self.checks.iter().filter(|c| c.1).count() as i64;
         Value::Obj(vec![
             ("ok".into(), Value::Bool(self.ok)),
-            ("held".into(), Value::Int(self.checks.iter().filter(|c| c.1).count() as i64)),
+            ("held".into(), Value::Int(total_held)),
             ("total".into(), Value::Int(self.checks.len() as i64)),
+            ("frozen".into(), Value::Int(total_held - adversarial - identity)),
+            ("adversarial".into(), Value::Int(adversarial)),
+            ("identity".into(), Value::Int(identity)),
             ("failures".into(), Value::Arr(self.checks.iter().filter(|c| !c.1).map(|c| Value::Str(format!("{}: {}", c.0, c.2))).collect())),
         ])
     }
@@ -318,6 +326,61 @@ fn run_chain(text: &str, v: &mut Verdict) {
     v.push("chain.manifest and entry domains are separated", manifest_hash(&genesis, &body) != entry_dom, String::new());
 }
 
+/// Les domaines d'identité GELÉS du format 2, épinglés octet pour octet · format 2's FROZEN identity domains, pinned byte for byte.
+///
+/// `triale-rotation-v1` et `triale-identity-entry-v1` portent une orthographe historique : ils sont signés dans la déclaration
+/// de rotation ancrée au registre et chez l'autorité de temps. Les « corriger » casserait cette signature et diviserait les
+/// implantations : cette épreuve refuse toute implantation qui les change, et prouve que la forme « corrigée » ne vérifie pas.
+/// -----
+/// `triale-rotation-v1` and `triale-identity-entry-v1` carry a historical spelling: they are signed in the rotation statement
+/// anchored at the log and at the time authority. "Correcting" them would break that signature and split the implementations:
+/// this check refuses any implementation that changes them, and proves the "corrected" form does not verify.
+fn run_identity(text: &str, v: &mut Verdict) {
+    let s = |k: &str| -> String { raw_after_key(text, k).first().and_then(|raw| parse_json(raw).ok()).and_then(|x| x.as_str().map(str::to_string)).unwrap_or_default() };
+    // les octets du domaine, épinglés · the domain bytes, pinned
+    check_eq(v, "identity.statement_domain", &hex::encode(STATEMENT_DOMAIN), &s("statement_domain_hex"));
+    check_eq(v, "identity.entry_domain", &hex::encode(ENTRY_DOMAIN), &s("entry_domain_hex"));
+    let type_now = raw_after_key(text, "statement_type").first().and_then(|raw| parse_json(raw).ok()).and_then(|x| x.as_str().map(str::to_string)).unwrap_or_default();
+    check_eq(v, "identity.statement_type", "triale-rotation-statement/v1", &type_now);
+    // la graine publique du vecteur (RFC 8032 n° 1) · the vector's public seed (RFC 8032 no. 1)
+    let seed = hex32(&s("seed_hex"));
+    // la déclaration de rotation : signature et empreinte reproduites sous le domaine gelé · the rotation statement: signature and hash reproduced under the frozen domain
+    let statement_raw = raw_after_key(text, "statement").first().copied().unwrap_or("{}");
+    let Ok(statement) = parse_json(statement_raw) else {
+        v.push("identity.statement parses", false, "unparsable statement".into());
+        return;
+    };
+    let frozen_msg = [STATEMENT_DOMAIN, canonical_json(&statement).as_bytes()].concat();
+    check_eq(v, "identity.statement.sign", &hex::encode(ed25519_sign(&seed, &frozen_msg)), &s("statement_sig_hex"));
+    let from = raw_after_key(statement_raw, "from").first().and_then(|raw| parse_json(raw).ok()).and_then(|x| x.as_str().map(str::to_string)).unwrap_or_default();
+    let public = crate::identity::py_fromhex(&from).and_then(|p| <[u8; 32]>::try_from(p.as_slice()).ok()).unwrap_or([0u8; 32]);
+    let sig = hex::decode(s("statement_sig_hex")).unwrap_or_default();
+    let sig64 = <&[u8; 64]>::try_from(sig.as_slice()).unwrap_or(&[0u8; 64]);
+    v.push("identity.statement.verify", ed25519_verify(&public, &frozen_msg, sig64), String::new());
+    // la forme « corrigée » (triade-) NE VÉRIFIE PAS · the "corrected" form (triade-) DOES NOT VERIFY
+    let corrected = [b"triade-rotation-v1\x00" as &[u8], canonical_json(&statement).as_bytes()].concat();
+    v.push("identity.refuses the corrected spelling", !ed25519_verify(&public, &corrected, sig64), String::new());
+    check_eq(v, "identity.statement_hash", &hex::encode(sha256(&frozen_msg)), &s("statement_hash_hex"));
+    // l'entrée d'identité : vérifiée sous le domaine gelé, refusée sous la forme corrigée · the identity entry: verified under the frozen domain, refused under the corrected form
+    let entry_raw = raw_after_key(text, "entry").first().copied().unwrap_or("{}");
+    let Ok(entry) = parse_json(entry_raw) else {
+        v.push("identity.entry parses", false, "unparsable entry".into());
+        return;
+    };
+    let entry_sig = hex::decode(s("entry_sig_hex")).unwrap_or_default();
+    let entry_sig64 = <&[u8; 64]>::try_from(entry_sig.as_slice()).unwrap_or(&[0u8; 64]);
+    let entry_msg = [ENTRY_DOMAIN, canonical_json(&entry).as_bytes()].concat();
+    check_eq(v, "identity.entry.sign", &hex::encode(ed25519_sign(&seed, &entry_msg)), &s("entry_sig_hex"));
+    check_eq(v, "identity.entry_hash", &hex::encode(sha256(&entry_msg)), &s("entry_hash_hex"));
+    let mut with_sig = entry.clone();
+    if let Value::Obj(ref mut fields) = with_sig {
+        fields.push(("sig".into(), Value::Str(s("entry_sig_hex"))));
+    }
+    v.push("identity.entry.check_signed holds", check_signed(&with_sig).is_empty(), check_signed(&with_sig).join("; "));
+    let corrected_entry = [b"triade-identity-entry-v1\x00" as &[u8], canonical_json(&entry).as_bytes()].concat();
+    v.push("identity.entry refuses the corrected spelling", !ed25519_verify(&public, &corrected_entry, entry_sig64), String::new());
+}
+
 /// Les vecteurs adversariaux — écrits indépendamment de la référence, hors du gel · the adversarial vectors — written independently of the reference, outside the freeze.
 fn run_adversarial(dir: &Path, v: &mut Verdict) {
     let Some(path) = dir.parent().map(|p| p.join("adversarial").join("vectors.json")) else { return };
@@ -375,6 +438,7 @@ pub fn conformity_run(dir: &Path) -> Result<Verdict, String> {
     run_domain_hash(&read("domain-hash.json")?, &mut v);
     run_merkle(&read("merkle.json")?, &mut v);
     run_chain(&read("chain.json")?, &mut v);
+    run_identity(&read("identity.json")?, &mut v);
     run_adversarial(dir, &mut v);
     v.ok = v.checks.iter().all(|c| c.1);
     Ok(v)

@@ -48,7 +48,7 @@ def _home(path: str) -> Journal:
 class IdentityTrials(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.mkdtemp(prefix="triale-identity-")
+        cls.tmp = tempfile.mkdtemp(prefix="triade-identity-")
         cls.seed = bytes(range(32))
 
     @classmethod
@@ -274,7 +274,9 @@ class IdentityTrials(unittest.TestCase):
         self.assertEqual(identity.compare_homes([left, other])["verdict"], "different-identities")
 
 # ---- la parité Python / Rust · the Python / Rust parity
-RUST_BIN = os.path.join(ROOT, "..", "triade-rs", "target", "release", "triade-rs")
+# le binaire se cherche en release puis en debug, comme les épreuves croisées du cœur · the binary is looked for in release
+# then in debug, as the core's crossed trials do
+RUST_BIN = next((os.path.abspath(p) for _profile in ("release", "debug") for p in (os.path.join(ROOT, "..", "triade-rs", "target", _profile, "triade-rs"),) if os.path.isfile(p) and os.access(p, os.X_OK)), os.path.join(ROOT, "..", "triade-rs", "target", "release", "triade-rs"))
 STATEMENT = os.path.join(ROOT, "..", "docs", "ancres-projet", "declaration-rotation-20261230.json")
 
 
@@ -286,7 +288,7 @@ class RustIdentityParityTrials(unittest.TestCase):
     def setUpClass(cls):
         if not os.path.exists(RUST_BIN):
             raise unittest.SkipTest("binaire triade-rs absent · triade-rs binary absent")
-        cls.tmp = tempfile.mkdtemp(prefix="triale-identity-rust-")
+        cls.tmp = tempfile.mkdtemp(prefix="triade-identity-rust-")
 
     @classmethod
     def tearDownClass(cls):

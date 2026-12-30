@@ -2,9 +2,9 @@
  "_rule": "a reader returns a verdict or raises the NAMED error; never a reader fault",
  "_seed": 5904288,
  "triade/triade/journal.py": {
-  "lines": 667,
+  "lines": 684,
   "percent": 50.1,
-  "read": 334
+  "read": 343
  },
  "triade/triade/journal.py (canonical_json)": {
   "lines": 62,

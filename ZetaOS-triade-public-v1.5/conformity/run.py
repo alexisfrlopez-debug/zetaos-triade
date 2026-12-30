@@ -126,6 +126,49 @@ def check_adversarial(fail):
             fail.append("adversarial merkle %s : %s attendu, %s · expected %s, got %s" % (c["name"][:50], c["expect"], "verify" if got else "refuse", c["expect"], "verify" if got else "refuse"))
 
 
+def check_identity(fail):
+    """Les domaines d'identité GELÉS du format 2, épinglés octet pour octet · format 2's FROZEN identity domains, pinned byte for byte.
+
+    `triale-rotation-v1` et `triale-identity-entry-v1` portent une orthographe historique : signés dans la déclaration de rotation
+    ancrée au registre et chez l'autorité de temps, les « corriger » casserait cette signature et diviserait les implantations.
+    -----
+    `triale-rotation-v1` and `triale-identity-entry-v1` carry a historical spelling: signed in the rotation statement anchored at
+    the log and at the time authority, "correcting" them would break that signature and split the implementations.
+    """
+    from triade import identity
+    v = load("identity.json")
+    seed, pub = bytes.fromhex(v["seed_hex"]), None
+    if identity.DOMAIN.hex() != v["statement_domain_hex"]:
+        fail.append("identité : le domaine de la déclaration n'est pas celui gelé · identity: the statement domain is not the frozen one")
+    if identity.ENTRY_DOMAIN.hex() != v["entry_domain_hex"]:
+        fail.append("identité : le domaine des entrées n'est pas celui gelé · identity: the entry domain is not the frozen one")
+    signed = identity.sign_statement(dict(v["statement"]), seed)
+    if signed["signature"]["value"] != v["statement_sig_hex"]:
+        fail.append("identité : signature de la déclaration · identity: statement signature")
+    if signed["_type"] != v["statement_type"]:
+        fail.append("identité : type de la déclaration · identity: statement type")
+    body = {k: x for k, x in signed.items() if k != "signature"}
+    if crypto.sha256(identity.DOMAIN + canonical_json(body).encode("utf-8")).hex() != v["statement_hash_hex"]:
+        fail.append("identité : empreinte de la déclaration · identity: statement hash")
+    if identity.verify_statement(signed, None)["ok"] is not True:
+        fail.append("identité : la déclaration gelée ne vérifie pas · identity: the frozen statement does not verify")
+    # la forme « corrigée » NE VÉRIFIE PAS · the "corrected" form DOES NOT VERIFY
+    from_pub = bytes.fromhex(v["statement"]["from"])
+    corrected = b"triade-rotation-v1\x00" + canonical_json(v["statement"]).encode("utf-8")
+    if crypto.ed25519_verify(from_pub, corrected, bytes.fromhex(v["statement_sig_hex"])):
+        fail.append("identité : la forme « corrigée » (triade-) vérifie à tort · identity: the 'corrected' form (triade-) wrongly verifies")
+    entry = identity._signed(seed, {k: x for k, x in v["entry"].items() if k not in ("schema", "signed_by", "sig")})
+    if entry["sig"] != v["entry_sig_hex"] or entry["signed_by"] != v["entry"]["signed_by"]:
+        fail.append("identité : signature de l'entrée d'identité · identity: identity entry signature")
+    if identity._check_signed({**v["entry"], "sig": v["entry_sig_hex"]}):
+        fail.append("identité : l'entrée gelée ne tient pas · identity: the frozen entry does not hold")
+    if crypto.sha256(identity.ENTRY_DOMAIN + canonical_json(v["entry"]).encode("utf-8")).hex() != v["entry_hash_hex"]:
+        fail.append("identité : empreinte de l'entrée · identity: entry hash")
+    corrected_entry = b"triade-identity-entry-v1\x00" + canonical_json(v["entry"]).encode("utf-8")
+    if crypto.ed25519_verify(from_pub, corrected_entry, bytes.fromhex(v["entry_sig_hex"])):
+        fail.append("identité : l'entrée sous la forme « corrigée » vérifie à tort · identity: the entry under the 'corrected' form wrongly verifies")
+
+
 def run() -> list:
     fail = []
     check_adversarial(fail)
@@ -134,6 +177,7 @@ def run() -> list:
     check_domain_hash(fail)
     check_merkle(fail)
     check_chain(fail)
+    check_identity(fail)
     return fail
 
 
@@ -144,5 +188,5 @@ if __name__ == "__main__":
         for f in failures:
             print("  -", f)
         sys.exit(1)
-    print("conformité tenue : primitives, JSON canonique, domaines, Merkle, chaînage · conformity held: primitives, canonical JSON, domains, Merkle, chaining")
+    print("conformité tenue : primitives, JSON canonique, domaines, Merkle, chaînage, domaines d'identité · conformity held: primitives, canonical JSON, domains, Merkle, chaining, identity domains")
     sys.exit(0)

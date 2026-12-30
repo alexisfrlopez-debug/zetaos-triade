@@ -12,10 +12,10 @@
 python3 triade/tests/run.py --backend python     # le harnais du cœur, voie Python pur · the core's harness, pure-Python route
 python3 conformity/run.py                         # la suite gelée et les vecteurs adversariaux · the frozen suite and the adversarial vectors
 cd triade-rs && cargo test                        # la même suite tenue par Rust · the same suite held by Rust
-PYTHONPATH=triade python3 -m triade init --home /tmp/demo && PYTHONPATH=triade python3 -m triade append --home /tmp/demo note text=bonjour && PYTHONPATH=triade python3 -m triade verify --home /tmp/demo
+PYTHONPATH=triade python3 -m triade init --home ~/triade-demo && PYTHONPATH=triade python3 -m triade append --home ~/triade-demo note text=bonjour && PYTHONPATH=triade python3 -m triade verify --home ~/triade-demo
 ```
 
-**Le serveur `triade-mcp`.** `PYTHONPATH=triade python3 -m triade.mcp --home /tmp/demo` sert sept outils en lecture seule (`journal_verify`, `journal_status`, `journal_read`, `entry_proof`, `verify_proof`, `session_status`, `verify_log_receipt`) ; le protocole et ses bornes sont décrits à `triade/MCP.md`.
+**Le serveur `triade-mcp`.** `PYTHONPATH=triade python3 -m triade.mcp --home ~/triade-demo` sert sept outils en lecture seule (`journal_verify`, `journal_status`, `journal_read`, `entry_proof`, `verify_proof`, `session_status`, `verify_log_receipt`) ; le protocole et ses bornes sont décrits à `triade/MCP.md`.
 
 **Éprouver les ancres du projet.** Les reçus du registre public de transparence (Sigstore Rekor) et de l'autorité de temps (RFC 3161) vivent à `docs/ancres-projet/`, avec les clefs publiques :
 
@@ -36,10 +36,10 @@ PYTHONPATH=triade python3 -m triade verify --against-tsa docs/ancres-projet/tsa-
 python3 triade/tests/run.py --backend python     # the core's harness, pure-Python route
 python3 conformity/run.py                         # the frozen suite and the adversarial vectors
 cd triade-rs && cargo test                        # the same suite held by Rust
-PYTHONPATH=triade python3 -m triade init --home /tmp/demo && PYTHONPATH=triade python3 -m triade append --home /tmp/demo note text=hello && PYTHONPATH=triade python3 -m triade verify --home /tmp/demo
+PYTHONPATH=triade python3 -m triade init --home ~/triade-demo && PYTHONPATH=triade python3 -m triade append --home ~/triade-demo note text=hello && PYTHONPATH=triade python3 -m triade verify --home ~/triade-demo
 ```
 
-**The `triade-mcp` server.** `PYTHONPATH=triade python3 -m triade.mcp --home /tmp/demo` serves seven read-only tools (`journal_verify`, `journal_status`, `journal_read`, `entry_proof`, `verify_proof`, `session_status`, `verify_log_receipt`); the protocol and its bounds are described in `triade/MCP.md`.
+**The `triade-mcp` server.** `PYTHONPATH=triade python3 -m triade.mcp --home ~/triade-demo` serves seven read-only tools (`journal_verify`, `journal_status`, `journal_read`, `entry_proof`, `verify_proof`, `session_status`, `verify_log_receipt`); the protocol and its bounds are described in `triade/MCP.md`.
 
 **Prove the project's anchors.** The receipts of the public transparency log (Sigstore Rekor) and of the time authority (RFC 3161) live in `docs/ancres-projet/`, with the public keys:
 

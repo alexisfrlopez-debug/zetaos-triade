@@ -633,10 +633,14 @@ class Journal:
                 m = sealed[seg]
                 with open(path, "rb") as fh:
                     digest = crypto.sha256(fh.read()).hex()
-                if digest != m["sha256"]:
+                # un manifeste forgé peut perdre un champ : le désaccord se nomme, jamais la faute KeyError ne se lève
+                # (nommé par l'épreuve différentielle : la référence tombait, le Rust rendait un verdict)
+                # a forged manifest may lose a field: the mismatch is named, the KeyError fault is never raised (named by
+                # the differential trial: the reference fell, Rust returned a verdict)
+                if digest != m.get("sha256"):
                     rep.errors.append("seg %d: sealed file digest mismatch (rewritten sealed segment)" % seg)
                     rep.ok = False
-                if first_hash != m["first_hash"] or last_hash != m["last_hash"] or count != m["entries"]:
+                if first_hash != m.get("first_hash") or last_hash != m.get("last_hash") or count != m.get("entries"):
                     rep.errors.append("seg %d: sealed bounds mismatch" % seg)
                     rep.ok = False
                 # un hachage d'entrée qui n'est plus 64 caractères hexadécimaux se nomme, il ne fait pas
@@ -661,27 +665,44 @@ class Journal:
         pub = expected_pubkey or self._pubkey
         prev_m = ZERO
         for m in manifests:
-            if m["prev_manifest"] != prev_m:
-                rep.errors.append("manifest seg %d: prev_manifest mismatch" % m["seg"])
+            mseg = m.get("seg")
+            mseg = mseg if isinstance(mseg, int) else "?"
+            prev_manifest = m.get("prev_manifest")
+            if prev_manifest != prev_m:
+                rep.errors.append("manifest seg %s: prev_manifest mismatch" % mseg)
                 rep.ok = False
+            if not isinstance(prev_manifest, str):
+                prev_manifest = ""
             body = {k: v for k, v in m.items() if k not in ("hash", "sig", "algo")}
-            if manifest_hash(m["prev_manifest"], body) != m["hash"]:
-                rep.errors.append("manifest seg %d: hash mismatch" % m["seg"])
+            if manifest_hash(prev_manifest, body) != m.get("hash"):
+                rep.errors.append("manifest seg %s: hash mismatch" % mseg)
                 rep.ok = False
             if "sig" in m:
+                mhash, msig = m.get("hash"), m.get("sig")
                 if pub is None:
-                    rep.errors.append("manifest seg %d: signed but no public key is known" % m["seg"])
+                    rep.errors.append("manifest seg %s: signed but no public key is known" % mseg)
                     rep.ok = False
-                elif not crypto.ed25519_verify(pub, bytes.fromhex(m["hash"]), bytes.fromhex(m["sig"])):
-                    rep.errors.append("manifest seg %d: signature invalid" % m["seg"])
+                elif not isinstance(mhash, str) or not isinstance(msig, str):
+                    rep.errors.append("manifest seg %s: signature malformed (hash or sig is not a string)" % mseg)
                     rep.ok = False
-            prev_m = m["hash"]
-            rep.last_manifest_hash = m["hash"]
+                else:
+                    try:
+                        holds = crypto.ed25519_verify(pub, bytes.fromhex(mhash), bytes.fromhex(msig))
+                    except (ValueError, TypeError):
+                        holds = False
+                    if not holds:
+                        rep.errors.append("manifest seg %s: signature invalid" % mseg)
+                        rep.ok = False
+            mhash = m.get("hash") if isinstance(m.get("hash"), str) else ""
+            prev_m = mhash
+            rep.last_manifest_hash = mhash
             if "sig" in m:
                 rep.signed = True
         rep.head_seq, rep.head_hash = last_seq_seen, last_hash_seen
         if rep.head_seq == 0 and manifests:
-            rep.head_seq, rep.head_hash = manifests[-1]["last_seq"], manifests[-1]["last_hash"]
+            last = manifests[-1]
+            rep.head_seq = last.get("last_seq") if isinstance(last.get("last_seq"), int) else 0
+            rep.head_hash = last.get("last_hash") if isinstance(last.get("last_hash"), str) else ZERO
         if against_head is not None:
             aseq, ahash = against_head
             if aseq > rep.head_seq:

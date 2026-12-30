@@ -311,6 +311,17 @@ def _run(args, lang: str) -> int:
     if args.cmd == "identity" and args.icmd == "verify":
         # un tiers n'a domicile ni secret : la déclaration et les clefs publiques suffisent · a third party has no home and no secret: the statement and the public keys are enough
         return _identity(args, lang, None)
+    if args.cmd == "verify-proof":
+        # un tiers n'a domicile ni secret : la preuve et la clé publique suffisent — le quickstart public le promet, la
+        # référence l'exigeait pourtant (défaut nommé en écrivant le quickstart : « no TRIADE home » chez un tiers)
+        # a third party has no home and no secret: the proof and the public key are enough — the public quickstart promises
+        # it, the reference yet demanded one (a fault named while writing the quickstart: "no TRIADE home" at a third party's)
+        with open(args.path, "r", encoding="utf-8") as fh:
+            pr = json.load(fh)
+        rep = Journal.verify_proof(pr, _pubkey_arg(args.pubkey))
+        _out(rep.as_dict())
+        _say(t("proof.ok.v", lang, pr.get("seq")) if rep.ok else t("proof.ko.v", lang, pr.get("seq"), "; ".join(rep.errors)))
+        return 0 if rep.ok else 1
     if not os.path.isdir(os.path.join(args.home, "keys")):
         print(t("error", lang, "no TRIADE home at %s — run 'triade init' first" % args.home), file=sys.stderr)
         return 1
@@ -449,14 +460,6 @@ def _run(args, lang: str) -> int:
             sys.stdout.write(text + "\n")
         _say(t("proof.ok", lang, args.seq, len(pr["merkle_path"])))
         return 0
-
-    if args.cmd == "verify-proof":
-        with open(args.path, "r", encoding="utf-8") as fh:
-            pr = json.load(fh)
-        rep = Journal.verify_proof(pr, _pubkey_arg(args.pubkey))
-        _out(rep.as_dict())
-        _say(t("proof.ok.v", lang, pr.get("seq")) if rep.ok else t("proof.ko.v", lang, pr.get("seq"), "; ".join(rep.errors)))
-        return 0 if rep.ok else 1
 
     if args.cmd == "key":
         pub = j.public_key()

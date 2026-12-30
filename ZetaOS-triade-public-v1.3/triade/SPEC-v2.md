@@ -129,6 +129,7 @@ La mesure (`tools/bench-triade.py`, résultat dans `docs/bench-triade.json`) : u
 | Mesure (atelier du 29/12/2026 : Debian 13, Python 3.12, `cryptography`, système de fichiers superposé) | Valeur |
 |---|---|
 | Entrées par seconde, `fsync` à chaque écriture | 8 913 |
+| Entrées par seconde, voie Rust (`triade-rs bench-write`), même protocole, même disque | 101 018 |
 | Vérification | 21 953 entrées par seconde |
 | Octets par entrée (geste type) | 519 |
 | Tours de session chiffrés (2 Kio, `fsync`) | 82 par seconde |
@@ -270,6 +271,7 @@ The measurement (`tools/bench-triade.py`, result in `docs/bench-triade.json`): a
 | Measure (workshop of 29/12/2026: Debian 13, Python 3.12, `cryptography`, overlay filesystem) | Value |
 |---|---|
 | Entries per second, `fsync` on every write | 8,913 |
+| Entries per second, Rust route (`triade-rs bench-write`), same protocol, same disk | 101,018 |
 | Verification | 21,953 entries per second |
 | Bytes per entry (typical gesture) | 519 |
 | Encrypted session turns (2 KiB, `fsync`) | 82 per second |

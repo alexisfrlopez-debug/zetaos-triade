@@ -43,7 +43,7 @@ verify-receipt --receipt FILE [--rekor URL]   éprouve un reçu du registre · p
 anchor --home DIR [--rekor URL] [--tsa URL --tsa-root CERT] [--out FILE]   dépose le manifeste signé au registre et son empreinte chez l'autorité de temps (racine épinglée) · lays the signed manifest at the log and its imprint at the time authority (pinned root)\n  \
 serve-mcp --home DIR [--lang fr|en]   le serveur MCP, lecture seule · the MCP server, read-only\n  \
 conformity --vectors DIR       tient la suite gelée du format 2 · holds format 2's frozen suite\n  \
-bench [--rounds N]             la constante en temps, mesurée · constant time, measured\n  \
+bench [--rounds N]             la constante en temps, mesurée · constant time, measured\nbench-write [--home DIR] [--rounds N]   le banc de la voie d'écriture, protocole de tools/bench-triade.py · the write path's bench, protocol of tools/bench-triade.py\n  \
 identity-continuity --home DIR   le verdict de continuité d'identité, sans secret · the identity-continuity verdict, keyless\n  \
 identity-verify --statement FILE [--expect-from HEX]   éprouve une déclaration de rotation, sans secret · proves a rotation statement, keyless\n  \
 init|append|seal|session|export|restore --home DIR   la voie d'écriture, à l'identique de la référence · the write path, identical to the reference\n  \
@@ -105,6 +105,14 @@ fn out(v: &Value) {
 
 // la continuité d'identité : lecture seule, sans secret — même verdict que la référence Python ·
 // identity continuity: read-only, keyless — the same verdict as the Python reference
+// le banc de la voie d'écriture : le protocole publié de tools/bench-triade.py, en Rust · the write path's bench: the published protocol of tools/bench-triade.py, in Rust
+fn cmd_bench_write(a: &Args) -> Result<ExitCode, String> {
+    let n = a.rounds.unwrap_or(2000) as usize;
+    let root = a.home.clone().unwrap_or_else(std::env::temp_dir);
+    out(&triade_rs::bench_write::run(&root, n, 3)?);
+    Ok(ExitCode::SUCCESS)
+}
+
 fn cmd_identity_continuity(a: &Args) -> Result<ExitCode, String> {
     let home = a.home.as_deref().ok_or("identity-continuity demande --home · identity-continuity needs --home")?;
     let v = identity::continuity(home)?;
@@ -345,6 +353,7 @@ fn main() -> ExitCode {
         }
         "conformity" => cmd_conformity(&args),
         "bench" => cmd_bench(&args),
+        "bench-write" => cmd_bench_write(&args),
         "identity-continuity" => cmd_identity_continuity(&args),
         "identity-verify" => cmd_identity_verify(&args),
         _ => {

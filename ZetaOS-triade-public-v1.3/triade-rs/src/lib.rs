@@ -37,6 +37,7 @@
 
 pub mod backup;
 pub mod bench;
+pub mod bench_write;
 pub mod chain;
 pub mod conformity;
 pub mod identity;

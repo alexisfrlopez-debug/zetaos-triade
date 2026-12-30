@@ -344,6 +344,65 @@ def continuity(home: str) -> dict:
             "journal_verified": j.verify().ok, "public_key": (j.public_key() or b"").hex() or None}
 
 
+# ------------------------------------------------------------------ la comparaison des ancres · comparing the anchors
+def compare_homes(homes: list[str]) -> dict:
+    """Compare des domiciles qui se réclament d'une même identité : une seule chaîne de manifestes, ou l'équivocation nommée ·
+    compares homes claiming one identity: one manifest chain, or equivocation named.
+
+    FR — Deux journaux signés par la même clef d'identité doivent être l'un le début de l'autre : au premier manifeste qui diffère
+    à la même position, il y a équivocation — deux histoires sous une même signature. Si un reçu (registre ou autorité de temps)
+    ancre l'un des manifestes divergents, l'équivocation est prouvable à un tiers. Une autorité de temps prouve l'existence à un
+    instant, jamais l'unicité : ce contrôle la cherche.
+    EN — Two journals signed by one identity key must each be the beginning of the other: at the first manifest that differs at
+    the same position, there is equivocation — two histories under one signature. When a receipt (log or time authority) anchors
+    one of the divergent manifests, the equivocation is provable to a third party. A time authority proves existence at an
+    instant, never uniqueness: this check looks for it."""
+    states = []
+    for h in homes:
+        present = os.path.isdir(os.path.join(h, "journal"))
+        j = Journal(h) if present else None
+        ms = j._read_manifests() if present else []
+        states.append({"home": h, "public_key": ((j.public_key() or b"").hex() or None) if present else None,
+                       "head": list(j.head()) if present else [0, "0" * 64],
+                       "manifests": [{"seg": m.get("seg"), "hash": m.get("hash")} for m in ms]})
+    pubs = {s["public_key"] for s in states}
+    out: dict = {"verdict": None, "homes": [{k: s[k] for k in ("home", "public_key", "head")} for s in states]}
+    if None in pubs or len(pubs) != 1:
+        out["verdict"] = "different-identities"
+        return out
+    seqs = [[m["hash"] for m in s["manifests"]] for s in states]
+    n = min(len(q) for q in seqs)
+    i = 0
+    while i < n and len({q[i] for q in seqs}) == 1:
+        i += 1
+    out["common_manifests"] = i
+    if i >= n:
+        out["verdict"] = "consistent"
+        if n == 0:
+            out["note"] = "no sealed manifest to compare · aucun manifeste scellé à comparer"
+        return out
+    divergent = {q[i] for q in seqs if len(q) > i}
+    receipts = []
+    for s in states:
+        for kind in ("rekor", "tsa"):
+            d = os.path.join(s["home"], "anchors", kind)
+            for name in (sorted(os.listdir(d)) if os.path.isdir(d) else []):
+                if not name.endswith(".json"):
+                    continue
+                try:
+                    with open(os.path.join(d, name), encoding="utf-8") as fh:
+                        r = json.load(fh)
+                except (OSError, ValueError):
+                    continue
+                if isinstance(r, dict) and r.get("manifest_hash") in divergent:
+                    receipts.append({"home": s["home"], "kind": kind, "file": name, "manifest_hash": r.get("manifest_hash")})
+    out["verdict"] = "equivocation"
+    out["divergence"] = {"position": i, "manifests": [{"home": s["home"], "seg": s["manifests"][i]["seg"], "hash": s["manifests"][i]["hash"]} for s in states if len(s["manifests"]) > i]}
+    out["anchored"] = bool(receipts)
+    out["receipts"] = receipts
+    return out
+
+
 # ------------------------------------------------------------------ le domicile durable · the durable home
 EPHEMERAL_PREFIXES = ("/tmp/", "/var/tmp/", "/dev/shm/", "/run/", "/run/user/", "/proc/", "/sys/")
 

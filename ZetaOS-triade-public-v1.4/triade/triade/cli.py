@@ -223,6 +223,8 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--reason", default="revocation by the holder · révocation par le porteur", help="le motif · the reason")
     c = i.add_parser("continuity", help="le verdict de continuité d'identité du journal, sans secret : linked, unlinked, revoked, none · the journal's identity-continuity verdict, with no secret: linked, unlinked, revoked, none")
     i.add_parser("status", help="la posture d'identité du domicile · the home's identity posture")
+    c = i.add_parser("compare", help="compare des domiciles d'une même identité : une seule chaîne de manifestes, ou l'équocation nommée (ancres comprises) · compares homes of one identity: one manifest chain, or equivocation named (anchors included)")
+    c.add_argument("--also-home", action="append", required=True, dest="also_home", help="un autre domicile de la même identité (répétable) · another home of the same identity (repeatable)")
     return p
 
 
@@ -514,6 +516,10 @@ def _identity(args, lang: str, j: Journal) -> int:
         st["durability"] = ident.home_durability(j.home)
         _out(st)
         return 0
+    if args.icmd == "compare":
+        res = ident.compare_homes([j.home] + list(args.also_home))
+        _out(res)
+        return {"consistent": 0, "equivocation": 1}.get(res["verdict"], 2)
     if args.icmd == "continuity":
         res = ident.continuity(j.home)
         _out(res)

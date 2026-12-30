@@ -28,10 +28,10 @@
     }
    ],
    "name": "zetaos-couche",
-   "purl": "pkg:generic/zetaos-couche@1.2.5",
+   "purl": "pkg:generic/zetaos-couche@1.3.0",
    "scope": "required",
    "type": "application",
-   "version": "1.2.5"
+   "version": "1.3.0"
   },
   {
    "bom-ref": "pkg:pypi/cryptography",
@@ -234,6 +234,27 @@
    "version": "0.22.1"
   },
   {
+   "bom-ref": "pkg:generic/rustc",
+   "description": "La chaîne Rust, quand elle est posée · the Rust toolchain, when laid",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    },
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "name": "rustc",
+   "purl": "pkg:generic/rustc@1.101.0",
+   "scope": "optional",
+   "type": "platform",
+   "version": "1.101.0"
+  },
+  {
    "bom-ref": "pkg:generic/python",
    "description": "",
    "licenses": [
@@ -248,22 +269,6 @@
    "scope": "required",
    "type": "platform",
    "version": "3.12.16"
-  },
-  {
-   "bom-ref": "pkg:generic/bubblewrap",
-   "description": "Confinement du monde Windows · confinement of the Windows world",
-   "licenses": [
-    {
-     "license": {
-      "id": "LGPL-2.0-or-later"
-     }
-    }
-   ],
-   "name": "bubblewrap",
-   "purl": "pkg:generic/bubblewrap@0.4.1",
-   "scope": "optional",
-   "type": "library",
-   "version": "0.4.1"
   }
  ],
  "metadata": {
@@ -287,7 +292,7 @@
     "value": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41"
    }
   ],
-  "timestamp": "2026-12-30T00:27:20Z"
+  "timestamp": "2026-12-30T03:00:16Z"
  },
  "serialNumber": "urn:uuid:1697c5ab-472a-5aba-8ff5-a7ecc0b7c4fa",
  "specVersion": "1.5",

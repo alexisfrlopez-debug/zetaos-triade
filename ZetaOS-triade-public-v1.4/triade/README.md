@@ -22,8 +22,8 @@ python3 -m triade doctor
 ```
 
 ```bash
-python3 tests/run.py                         # 178 épreuves · 178 trials (--json : compte rendu structuré · structured report)
-python3 tests/run.py --backend python        # 159 épreuves · 159 trials (la voie pure · the pure route)
+python3 tests/run.py                         # 179 épreuves · 179 trials (--json : compte rendu structuré · structured report)
+python3 tests/run.py --backend python        # 160 épreuves · 160 trials (la voie pure · the pure route)
 python3 ../conformity/run.py                # la suite gelée du format 2 · format 2's frozen suite
 ```
 

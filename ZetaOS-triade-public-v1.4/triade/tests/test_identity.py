@@ -246,9 +246,32 @@ class IdentityTrials(unittest.TestCase):
         self.assertNotEqual(cli.main(["--home", home, "identity", "restore"] + files), 0)
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
 
+    # ---- la comparaison des ancres entre clients · comparing the anchors between clients
+    def test_two_histories_under_one_signature_are_named_and_anchored_divergence_is_provable(self):
+        origin = os.path.join(self.tmp, "origin")
+        with _home(origin) as j:
+            j.append("trial.a", {"n": 1})
+            j.seal()
+        left, right = os.path.join(self.tmp, "left"), os.path.join(self.tmp, "right")
+        shutil.copytree(origin, left); shutil.copytree(origin, right)
+        for path, note in ((left, "history one"), (right, "history two")):
+            with Journal(path, fsync="never") as j:
+                j.append("trial.b", {"note": note})
+                j.seal()
+        verdict = identity.compare_homes([left, right])
+        self.assertEqual(verdict["verdict"], "equivocation")
+        self.assertEqual(verdict["common_manifests"], 1)
+        self.assertFalse(verdict["anchored"])            # rien n'est ancré : l'équivocation est nommée, non prouvable à un tiers · nothing is anchored: the equivocation is named, not provable to a third party
+        os.makedirs(os.path.join(left, "anchors", "rekor"))
+        with open(os.path.join(left, "anchors", "rekor", "seg-00000002.json"), "w", encoding="utf-8") as fh:
+            json.dump({"manifest_hash": verdict["divergence"]["manifests"][0]["hash"]}, fh)
+        verdict = identity.compare_homes([left, right])
+        self.assertTrue(verdict["anchored"])             # un reçu ancre le manifeste divergent : prouvable à un tiers · a receipt anchors the divergent manifest: provable to a third party
+        self.assertEqual(identity.compare_homes([origin, right])["verdict"], "consistent")   # l'un est le début de l'autre · one is the beginning of the other
+        other = os.path.join(self.tmp, "unrelated")
+        _home(other)
+        self.assertEqual(identity.compare_homes([left, other])["verdict"], "different-identities")
 
 # ---- la parité Python / Rust · the Python / Rust parity
 RUST_BIN = os.path.join(ROOT, "..", "triade-rs", "target", "release", "triade-rs")
@@ -322,3 +345,7 @@ class RustIdentityParityTrials(unittest.TestCase):
             rs = self.rust("identity-verify", "--statement", path, "--expect-from", doc["from"])
             self.assertEqual(py, rs, path)
             self.assertEqual(py["ok"], expected, path)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

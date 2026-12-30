@@ -1,0 +1,12 @@
+{
+  "mesuree": false,
+  "mesured": false,
+  "pourcentage_lignes_couvertes": null,
+  "covered_line_percentage": null,
+  "raison": "aucun outil de couverture n'est posé sur cette machine (ni cargo-llvm-cov, ni grcov, ni lcov) ; un pourcentage non mesuré ne s'invente pas",
+  "reason": "no coverage tool is installed on this machine (neither cargo-llvm-cov, nor grcov, nor lcov); an unmeasured percentage is not invented",
+  "produire_la_mesure": "cd triade-rs && cargo install cargo-llvm-cov && cargo llvm-cov --lib --test write --json --output-path tests/derniere-couverture.json",
+  "produce_the_measure": "cd triade-rs && cargo install cargo-llvm-cov && cargo llvm-cov --lib --test write --json --output-path tests/derniere-couverture.json",
+  "epreuves_fuzzing_deterministe": {"jcs_entrees_hostiles": 20000, "chemin_merkle_pas_hostiles": 20000, "paniques": 0, "graine": "0x12345678, LCG 64 bits explicite"},
+  "deterministic_fuzzing_trials": {"jcs_hostile_inputs": 20000, "merkle_hostile_steps": 20000, "panics": 0, "seed": "0x12345678, explicit 64-bit LCG"}
+}

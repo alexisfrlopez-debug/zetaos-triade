@@ -1,0 +1,26 @@
+{
+ "description": "TRIADE — le schéma canonique d'une proposition d'entrée, version 1 : ce qu'un agent signe de sa clé de proposition et dépose par l'outil entry_propose du serveur triade-mcp. La forme signée est le JSON canonique (RFC 8785) des sept champs hors signature ; le validateur du serveur épingle cette version et refuse, nommément, toute proposition d'une autre forme — jamais il ne la répare. · TRIADE — the canonical schema of an entry proposal, version 1: what an agent signs with its proposal key and lays through the triade-mcp server's entry_propose tool. The signed form is the canonical JSON (RFC 8785) of the seven fields other than the signature; the server's validator pins this version and refuses, by name, any proposal of another shape — it never repairs one.",
+ "$id": "triade/proposal/v1",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema", "agent", "seq", "nonce", "type", "stream", "payload", "sig"],
+ "properties": {
+  "schema": {"const": "triade/proposal/v1",
+             "description": "la version du schéma, littéralement · the schema's version, literally"},
+  "agent": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+            "description": "l'identifiant de l'agent, tel qu'au registre des propositions · the agent's identifier, as in the proposals registry"},
+  "seq": {"type": "integer", "minimum": 1, "maximum": 9007199254740991,
+          "description": "le numéro de séquence de l'agent, croissant par proposition — un numéro déjà vu est un rejeu · the agent's sequence number, increasing per proposal — a number already seen is a replay"},
+  "nonce": {"type": "string", "pattern": "^[0-9a-f]{32}$",
+            "description": "seize octets d'aléa, en hexadécimal minuscule — un aléa vu est un rejeu · sixteen random bytes, lowercase hex — a seen nonce is a replay"},
+  "type": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$",
+           "description": "le type de l'entrée proposée · the proposed entry's type"},
+  "stream": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$",
+             "description": "le flux de l'entrée proposée · the proposed entry's stream"},
+  "payload": {"type": "object",
+              "description": "la charge utile : JSON canonique seul — pas de flottant, pas d'entier au-delà de ±(2^53−1) · the payload: canonical JSON only — no float, no integer beyond ±(2^53−1)"},
+  "sig": {"type": "string", "pattern": "^[0-9a-f]{128}$",
+          "description": "la signature Ed25519 (hexadécimal minuscule) du JSON canonique des sept champs hors signature · the Ed25519 signature (lowercase hex) of the canonical JSON of the seven fields other than the signature"}
+ }
+}

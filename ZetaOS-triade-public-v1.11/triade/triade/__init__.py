@@ -6,5 +6,5 @@ TRIADE v2 — chained, sealed and signed journal; AI sessions erased by key
 destruction; verifiable resume; third-party anchoring; selective disclosure
 through Merkle proofs. Python 3.8+, no dependency.
 """
-__version__ = "2.2.0"
+__version__ = "2.3.0"
 FORMAT_VERSION = 2

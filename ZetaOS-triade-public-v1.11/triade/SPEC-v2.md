@@ -132,11 +132,11 @@ La mesure (`tools/bench-triade.py`, résultat dans `docs/bench-triade.json`) : u
 
 | Mesure (atelier du 29/12/2026 : Debian 13, Python 3.12, `cryptography`, système de fichiers superposé) | Valeur |
 |---|---|
-| Entrées par seconde, `fsync` à chaque écriture | 8 913 |
-| Entrées par seconde, voie Rust (`triade-rs bench-write`), même protocole, même disque | 101 018 |
-| Vérification | 21 953 entrées par seconde |
+| Entrées par seconde, `fsync` à chaque écriture | 7 965 |
+| Entrées par seconde, voie Rust (`triade-rs bench-write`), même protocole, même disque | 101 033 |
+| Vérification | 21 912 entrées par seconde |
 | Octets par entrée (geste type) | 519 |
-| Tours de session chiffrés (2 Kio, `fsync`) | 82 par seconde |
+| Tours de session chiffrés (2 Kio, `fsync`) | 69 par seconde |
 
 Les chiffres de la spécification v1 (≈ 14 000 entrées/s, ≈ 39 000 vérifications/s, ≈ 310 octets, ≈ 120 tours/s, « atelier, Python 3.12 ») ne portaient ni protocole ni fiche d'environnement : ils sont retirés. Les chiffres ci-dessus sont ceux du fichier de mesure `docs/bench-triade.json`, qui porte son environnement ; la mesure court sur un système de fichiers **superposé** (overlay) de conteneur : un disque nu peut différer, la mesure se recommence là où elle compte.
 
@@ -146,9 +146,9 @@ Les chiffres de la spécification v1 (≈ 14 000 entrées/s, ≈ 39 000 vérific
 - Pas un service réseau : `triade` est une bibliothèque et une ligne de commande ; le service systemd de la Couche ZetaOS l'appelle.
 - Pas une base de données : un index dérivé (reconstructible depuis le journal) pourra s'ajouter ; le journal reste la source de vérité.
 - Pas une protection contre un attaquant qui possède la machine **et** le lieu de l'ancre : elle n'existe pas ; le registre de transparence en est la limite assumée — un registre public ne s'efface pas.
-- Pas une seule implémentation : la seconde lecture existe — `triade-rs` (Rust) **tient la suite gelée**, **porte la voie d'écriture à l'identique** (la référence vérifie ses journaux, et réciproquement) et sert, en lecture seule et sans clé, les mêmes outils que `triade-mcp`, avec un verdict identique ; les vecteurs (RFC 8032, 8439, 5869, 8785, les vecteurs de Merkle et de domaine, complétés des vecteurs adversariaux écrits indépendamment et des vecteurs d'identité — les domaines `triale-` épinglés octet pour octet, une orthographe historique signée et ancrée que la suite refuse de « corriger ») sont publiés pour qu'une implantation tierce (Go) naisse de la spécification seule.
+- Pas une seule implémentation : la seconde lecture existe — `triade-rs` (Rust) **tient la suite gelée**, **porte la voie d'écriture à l'identique** (la référence vérifie ses journaux, et réciproquement) et sert, en lecture seule et sans clé de signature, les mêmes outils que `triade-mcp`, avec un verdict identique ; les vecteurs (RFC 8032, 8439, 5869, 8785, les vecteurs de Merkle et de domaine, complétés des vecteurs adversariaux écrits indépendamment et des vecteurs d'identité — les domaines `triale-` épinglés octet pour octet, une orthographe historique signée et ancrée que la suite refuse de « corriger ») sont publiés pour qu'une implantation tierce (Go) naisse de la spécification seule.
 - Pas une protection contre la **vue unique** d'un registre : le second tiers (l'autorité de temps, §8) rend la supercherie détectable, elle ne l'empêche pas ; et le journal du projet lui-même a vécu la **perte de sa graine d'identité** avec un atelier recyclé — les clés ne quittent jamais la machine, par conception ; les ancres passées restent vérifiables au registre, une identité nouvelle se fonde et se publie, la rotation se consigne.
-- Pas un effacement des **métadonnées** : types, horodatages et identifiants de session restent lisibles (la chaîne l'exige) et sont des données personnelles — dit au modèle de menace v1.6, avec la politique de rétention qui demeure à écrire.
+- Pas un effacement des **métadonnées** : types, horodatages et identifiants de session restent lisibles (la chaîne l'exige) et sont des données personnelles — dit au modèle de menace v1.7, avec la politique de rétention qui demeure à écrire.
 
 ---
 
@@ -242,7 +242,7 @@ The journal deletes nothing; the right to erasure is obtained otherwise.
 
 `triade export --out F --encrypt` writes a bundle: a header (counts, anchor, `keys_included: false`), then the entries and manifests, encrypted (ChaCha20-Poly1305, key derived from the passphrase by scrypt N = 2^17, the header as associated data). The remote backup sees ciphertext only; `export --check` verifies the current journal still carries the export's head.
 
-`triade import --from EXPORT --to HOME [--keys STORE]` verifies the export's chains **before any write** (a broken chain writes nothing), refuses a non-empty home, writes the format marker, the segments (sealed ones 0444) and the manifests, replays the destructions (§4), then verifies the restored journal against the export's anchor — the expected public key comes from the anchor when the restored home holds no key.
+`triade import --from EXPORT --to HOME [--keys STORE]` verifies the export's chains **before any write** (a broken chain writes nothing), refuses a non-empty home, writes the format marker, the segments (sealed ones 0444) and the manifests, replays the destructions (§4), then verifies the restored journal against the export's anchor — the expected public key comes from the anchor when the restored home holds no signing key.
 
 ## 7. Selective disclosure
 
@@ -274,11 +274,11 @@ The measurement (`tools/bench-triade.py`, result in `docs/bench-triade.json`): a
 
 | Measure (workshop of 29/12/2026: Debian 13, Python 3.12, `cryptography`, overlay filesystem) | Value |
 |---|---|
-| Entries per second, `fsync` on every write | 8,913 |
-| Entries per second, Rust route (`triade-rs bench-write`), same protocol, same disk | 101,018 |
-| Verification | 21,953 entries per second |
+| Entries per second, `fsync` on every write | 7,965 |
+| Entries per second, Rust route (`triade-rs bench-write`), same protocol, same disk | 101,033 |
+| Verification | 21,912 entries per second |
 | Bytes per entry (typical gesture) | 519 |
-| Encrypted session turns (2 KiB, `fsync`) | 82 per second |
+| Encrypted session turns (2 KiB, `fsync`) | 69 per second |
 
 The specification v1's figures (≈ 14,000 entries/s, ≈ 39,000 verifications/s, ≈ 310 bytes, ≈ 120 turns/s, "workshop, Python 3.12") carried neither protocol nor environment sheet: they are withdrawn. The figures above are those of the measurement file `docs/bench-triade.json`, which carries its environment; the measure runs on a container's **overlay** filesystem: a bare disk may differ, and the measure is taken again where it matters.
 
@@ -288,6 +288,6 @@ The specification v1's figures (≈ 14,000 entries/s, ≈ 39,000 verifications/s
 - Not a network service: `triade` is a library and a command line; the ZetaOS Layer's systemd service calls it.
 - Not a database: a derived index (rebuildable from the journal) may be added; the journal remains the source of truth.
 - Not a protection against an attacker holding the machine **and** the anchor's location: none exists; the transparency log is the assumed limit — a public log is not erased.
-- Not a single implementation: the second reading exists — `triade-rs` (Rust) **holds the frozen suite**, **ports the write path identically** (the reference verifies its journals, and conversely) and serves, read-only and keyless, the same tools as `triade-mcp`, with an identical verdict; the vectors (RFC 8032, 8439, 5869, 8785, the Merkle and domain vectors, complemented by the adversarial vectors written independently and by the identity vectors — the `triale-` domains pinned byte for byte, a historical spelling signed and anchored, which the suite refuses to "correct") are published so that a third-party implementation (Go) is born from the specification alone.
+- Not a single implementation: the second reading exists — `triade-rs` (Rust) **holds the frozen suite**, **ports the write path identically** (the reference verifies its journals, and conversely) and serves, read-only and without a signing key, the same tools as `triade-mcp`, with an identical verdict; the vectors (RFC 8032, 8439, 5869, 8785, the Merkle and domain vectors, complemented by the adversarial vectors written independently and by the identity vectors — the `triale-` domains pinned byte for byte, a historical spelling signed and anchored, which the suite refuses to "correct") are published so that a third-party implementation (Go) is born from the specification alone.
 - Not a protection against a log's **split view**: the second tier (the time authority, §8) makes the deception detectable, it does not prevent it; and the project's own journal lived the **loss of its identity seed** with a recycled workshop — keys never leave the machine, by design; the past anchors stay verifiable at the log, a new identity is founded and published, the rotation is recorded.
-- Not an erasure of the **metadata**: types, timestamps and session ids stay readable (the chain requires it) and are personal data — stated in threat model v1.6, with the retention policy that remains to be written.
+- Not an erasure of the **metadata**: types, timestamps and session ids stay readable (the chain requires it) and are personal data — stated in threat model v1.7, with the retention policy that remains to be written.

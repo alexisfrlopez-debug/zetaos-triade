@@ -11,7 +11,7 @@
 ## 0:00 — Ouvrir le paquet · Open the bundle
 
 ```bash
-cd ZetaOS-triade-public-v1.10        # le dossier décompressé · the unzipped folder
+cd ZetaOS-triade-public-v1.11        # le dossier décompressé · the unzipped folder
 export PYTHONPATH=triade            # le cœur est un paquet Python sans dépendance · the core is a dependency-free Python package
 python3 -m triade --help | head -5  # la ligne de commande répond · the command line answers
 ```
@@ -105,9 +105,9 @@ Attendu · expected : `"ok": true` — **et c'est correct** : la preuve de l'ent
 
 ## 4:10 — Brancher un agent (facultatif) · Wire an agent (optional)
 
-Le serveur **`triade-mcp`** expose le journal à un agent IA sur stdio, **en lecture seule et sans clé** : il n'ouvre jamais la graine de signature, ne lit que le journal, la clé publique et les reçus ; lancé sans `--proposals`, il n'écrit aucun fichier — avec `--proposals DOSSIER`, il n'écrit que dans la file des propositions, scellée à la clef du coffre et jugée par le porteur hors du serveur (`mcp-write-route.md`).
+Le serveur **`triade-mcp`** expose le journal à un agent IA sur stdio, **en lecture seule et sans clé de signature** : il n'ouvre jamais la graine de signature, ne lit que le journal, la clé publique et les reçus ; lancé sans `--proposals`, il n'écrit aucun fichier — avec `--proposals DOSSIER`, il n'écrit que dans la file des propositions, scellée à la clef du coffre et jugée par le porteur hors du serveur (`mcp-write-route.md`).
 
-The **`triade-mcp`** server exposes the journal to an AI agent over stdio, **read-only and keyless**: it never opens the signing seed, reads only the journal, the public key and the receipts; launched without `--proposals`, it writes no file — with `--proposals DIR`, it writes only in the proposals queue, sealed at the vault's key and judged by the holder outside the server (`mcp-write-route.md`).
+The **`triade-mcp`** server exposes the journal to an AI agent over stdio, **read-only and without a signing key**: it never opens the signing seed, reads only the journal, the public key and the receipts; launched without `--proposals`, it writes no file — with `--proposals DIR`, it writes only in the proposals queue, sealed at the vault's key and judged by the holder outside the server (`mcp-write-route.md`).
 
 Une requête sans état de la révision 2026-07-28 du protocole : chaque requête porte sa version et les capacités du client dans `params._meta`.
 

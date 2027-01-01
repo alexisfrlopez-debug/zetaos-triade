@@ -12,10 +12,10 @@
     }
    ],
    "name": "triade",
-   "purl": "pkg:generic/triade@2.2.0",
+   "purl": "pkg:generic/triade@2.3.0",
    "scope": "required",
    "type": "application",
-   "version": "2.2.0"
+   "version": "2.3.0"
   },
   {
    "bom-ref": "pkg:generic/zetaos-couche",
@@ -28,10 +28,10 @@
     }
    ],
    "name": "zetaos-couche",
-   "purl": "pkg:generic/zetaos-couche@1.4.0",
+   "purl": "pkg:generic/zetaos-couche@1.4.1",
    "scope": "required",
    "type": "application",
-   "version": "1.4.0"
+   "version": "1.4.1"
   },
   {
    "bom-ref": "pkg:pypi/cryptography",
@@ -284,17 +284,17 @@
    ],
    "name": "zetaos",
    "type": "application",
-   "version": "0.39.0"
+   "version": "0.31.0"
   },
   "properties": [
    {
     "name": "zetaos:distribution",
-    "value": "Linux-5.10.134-013.15.kangaroo.al8.x86_64-x86_64-with-glibc2.41"
+    "value": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41"
    }
   ],
-  "timestamp": "2026-12-31T13:50:53Z"
+  "timestamp": "2027-01-01T05:49:00Z"
  },
- "serialNumber": "urn:uuid:212cea37-fcf7-5ed9-af10-16222c35f532",
+ "serialNumber": "urn:uuid:f7c77533-5023-5cca-85be-24722d002053",
  "specVersion": "1.5",
  "version": 1
 }

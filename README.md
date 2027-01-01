@@ -1,17 +1,59 @@
-# ZetaOS — TRIADE v2, the reusable core · le cœur réutilisable
+# ZetaOS — le cœur TRIADE réutilisable · the reusable TRIADE core (v1.11 du paquet public · of the public bundle)
 
-**EN —** TRIADE is ZetaOS's auditable-journal core: an append-only, chained, sealed and Ed25519-signed journal, with domain-separated hashes, Merkle inclusion proofs a third party verifies without holding the journal or any key, canonical JSON (an RFC 8785 subset), identity continuity, and two-tier anchoring (Rekor, an RFC 3161 time authority). This repository publishes the reusable core: the specification, the conformity suite, the Python reference and its MCP server — **read-only by default**; its governed write route opens only when the holder launches it with `--proposals DIR`, in two tranches: a registered agent **proposes**, a signer distinct from the holder **countersigns**, the holder alone **judges**; the queue is sealed at the vault's key, every launch is bounded by a session quota, the purge touches the judged only, and witness manifests hand equivocation over to a third party —, the Rust core, and the public anchors folder (public keys and receipts only — no secret ever enters).
+*(bilingue ; en cas de divergence, la version française prévaut · bilingual; should the two versions diverge, the French version prevails)*
 
-- **Current version:** [`ZetaOS-triade-public-v1.10/`](ZetaOS-triade-public-v1.10/) — start with [`QUICKSTART.md`](ZetaOS-triade-public-v1.10/QUICKSTART.md): a first proof verified by a third party in five minutes, then a one-byte alteration named by the verifier, then the MCP server.
-- **Release:** [v1.10](https://github.com/alexisfrlopez-debug/zetaos-triade/releases/tag/v1.10) — the same bundle as one ZIP, with its `SHA256SUMS.txt`.
-- **Specification:** [`triade/SPEC-v2.md`](ZetaOS-triade-public-v1.10/triade/SPEC-v2.md) · **Conformity suite:** [`conformity/`](ZetaOS-triade-public-v1.10/conformity/) — 77 checks (42 frozen, 24 adversarial, 11 identity), held by both implementations.
-- **The MCP server and its write route:** [`triade/MCP.md`](ZetaOS-triade-public-v1.10/triade/MCP.md) · [`triade/mcp-write-route.md`](ZetaOS-triade-public-v1.10/triade/mcp-write-route.md) — the modelled abuses, the controls of both tranches, the residues; the Rust core carries the route identically.
-- **Licence:** Apache-2.0 — [`LICENSE`](LICENSE).
+## Français
 
-**FR —** TRIADE est le cœur de journal auditable de ZetaOS : un journal *append-only*, chaîné, scellé et signé Ed25519, avec hachages à domaine séparé, preuves d'inclusion de Merkle qu'un tiers vérifie sans journal ni clé, JSON canonique (un sous-ensemble de RFC 8785), continuité d'identité et ancrage à deux tiers (Rekor, une autorité de temps RFC 3161). Ce dépôt publie le cœur réutilisable : la spécification, la suite de conformité, la référence Python et son serveur MCP — **en lecture seule par défaut** ; sa voie d'écriture gouvernée ne s'ouvre que si le porteur le lance avec `--proposals DOSSIER`, en deux tranches : un agent inscrit **propose**, un signataire distinct du porteur **contresigne**, le porteur seul **juge** ; la file est scellée à la clef du coffre, chaque lancement est borné par un quota par session, la purge ne touche que le jugé, et des manifestes de témoins livrent l'équivocation à un tiers —, le cœur Rust, et le dossier public des ancres (clefs publiques et reçus seuls — aucun secret n'y entre).
+**Ce que ce paquet est.** Le cœur TRIADE du projet ZetaOS — un journal d'état **chaîné, scellé et signé** (format 2, gelé), ses sessions chiffrées, son serveur `triade-mcp` **en lecture seule**, sa spécification, sa suite de conformité (une suite gelée et des vecteurs adversariaux écrits indépendamment de la référence) tenue par **deux implantations** (Python, Rust), la liste de ses composants et le dossier public de ses ancres. Licence **Apache-2.0** (`LICENSE`). Aucune clef privée, aucun jeton ne s'y trouve.
 
-- **Version courante :** [`ZetaOS-triade-public-v1.10/`](ZetaOS-triade-public-v1.10/) — commencer par [`QUICKSTART.md`](ZetaOS-triade-public-v1.10/QUICKSTART.md) : une première preuve vérifiée par un tiers en cinq minutes, puis l'altération d'un octet, nommée par le vérificateur, puis le serveur MCP.
-- **Sortie :** [v1.10](https://github.com/alexisfrlopez-debug/zetaos-triade/releases/tag/v1.10) — le même paquet en un seul ZIP, avec son `SHA256SUMS.txt`.
-- **Spécification :** [`triade/SPEC-v2.md`](ZetaOS-triade-public-v1.10/triade/SPEC-v2.md) · **Suite de conformité :** [`conformity/`](ZetaOS-triade-public-v1.10/conformity/) — 77 contrôles (42 gelés, 24 adversariaux, 11 d'identité), tenus par les deux implantations.
-- **Le serveur MCP et sa voie d'écriture :** [`triade/MCP.md`](ZetaOS-triade-public-v1.10/triade/MCP.md) · [`triade/mcp-write-route.md`](ZetaOS-triade-public-v1.10/triade/mcp-write-route.md) — les abus modélisés, les contrôles des deux tranches, les résidus ; le cœur Rust porte la voie à l'identique.
-- **Licence :** Apache-2.0 — [`LICENSE`](LICENSE).
+**L'essayer.** Python 3.12+ ; la bibliothèque `cryptography` est facultative (voie rapide ; sans elle, la voie Python pur est choisie explicitement) ; Rust (chaîne stable récente) pour la seconde implantation.
+
+```bash
+python3 triade/tests/run.py --backend python     # le harnais du cœur, voie Python pur · the core's harness, pure-Python route
+python3 conformity/run.py                         # la suite gelée et les vecteurs adversariaux · the frozen suite and the adversarial vectors
+cd triade-rs && cargo test                        # la même suite tenue par Rust · the same suite held by Rust
+PYTHONPATH=triade python3 -m triade init --home ~/triade-demo && PYTHONPATH=triade python3 -m triade append --home ~/triade-demo note text=bonjour && PYTHONPATH=triade python3 -m triade verify --home ~/triade-demo
+```
+
+**Le serveur `triade-mcp`.** `PYTHONPATH=triade python3 -m triade.mcp --home ~/triade-demo` sert huit outils en lecture seule (`journal_verify`, `journal_status`, `journal_read`, `entry_proof`, `verify_proof`, `session_status`, `verify_log_receipt`, `verify_tsa_receipt`) ; un neuvième, `entry_propose`, n'est servi que si le porteur ouvre la voie d'écriture gouvernée au lancement (`--proposals DOSSIER`, un dossier de file fondé par `triade proposals register`) — un agent inscrit propose, un signataire distinct contresigne dès son inscription, le porteur seul juge ; la file est scellée à la clef du coffre (`keys/queue.key`) ; le protocole et ses bornes sont décrits à `triade/MCP.md`, la voie à `triade/mcp-write-route.md`.
+
+**Éprouver les ancres du projet.** Les reçus du registre public de transparence (Sigstore Rekor) et de l'autorité de temps (RFC 3161) vivent à `docs/ancres-projet/`, avec les clefs publiques :
+
+```bash
+PYTHONPATH=triade python3 -m triade verify --against-log docs/ancres-projet/rekor-20261230-4.json --rekor https://rekor.sigstore.dev
+PYTHONPATH=triade python3 -m triade verify --against-tsa docs/ancres-projet/tsa-20261230-4.json --tsa-root docs/ancres-projet/tsa/freetsa-racine-2026-12-29.pem
+```
+
+**Ce que ce paquet n'est pas.** Il n'est pas le système ZetaOS (la Couche, l'Image, le shell) ; il n'est pas une version de production ; la voie Python pur ne vérifie pas les signatures ECDSA du registre (elle les dit « non vérifiées »).
+
+### Continuité d'identité
+
+`triade identity` porte la déclaration de rotation pré-signée (`statement`, `revoke`, `verify` — vérifiée par un tiers sans aucun secret, reçus compris) et le séquestre à seuil de la graine d'identité (`escrow`, `restore --expect-pubkey`, `status`). La déclaration du projet et ses reçus vivent sous `docs/ancres-projet/`. 17 épreuves dans `triade/tests/test_identity.py`.
+
+## English
+
+**What this bundle is.** The ZetaOS project's TRIADE core — a **chained, sealed and signed** state journal (format 2, frozen), its encrypted sessions, its **read-only** `triade-mcp` server, its specification, its conformity suite (a frozen suite and adversarial vectors written independently of the reference) held by **two implementations** (Python, Rust), its component list and its public anchors folder. Licence **Apache-2.0** (`LICENSE`). No private key, no token lives here.
+
+**Try it.** Python 3.12+; the `cryptography` library is optional (the fast route; without it, the pure-Python route is chosen explicitly); Rust (a recent stable toolchain) for the second implementation.
+
+```bash
+python3 triade/tests/run.py --backend python     # the core's harness, pure-Python route
+python3 conformity/run.py                         # the frozen suite and the adversarial vectors
+cd triade-rs && cargo test                        # the same suite held by Rust
+PYTHONPATH=triade python3 -m triade init --home ~/triade-demo && PYTHONPATH=triade python3 -m triade append --home ~/triade-demo note text=hello && PYTHONPATH=triade python3 -m triade verify --home ~/triade-demo
+```
+
+**The `triade-mcp` server.** `PYTHONPATH=triade python3 -m triade.mcp --home ~/triade-demo` serves eight read-only tools (`journal_verify`, `journal_status`, `journal_read`, `entry_proof`, `verify_proof`, `session_status`, `verify_log_receipt`, `verify_tsa_receipt`); a ninth, `entry_propose`, is served only if the holder opens the governed write route at launch (`--proposals DIR`, a queue directory founded by `triade proposals register`) — a registered agent proposes, a distinct signer countersigns once registered, the holder alone judges; the queue is sealed at the vault's key (`keys/queue.key`); the protocol and its bounds are described in `triade/MCP.md`, the route in `triade/mcp-write-route.md`.
+
+**Prove the project's anchors.** The receipts of the public transparency log (Sigstore Rekor) and of the time authority (RFC 3161) live in `docs/ancres-projet/`, with the public keys:
+
+```bash
+PYTHONPATH=triade python3 -m triade verify --against-log docs/ancres-projet/rekor-20261230-4.json --rekor https://rekor.sigstore.dev
+PYTHONPATH=triade python3 -m triade verify --against-tsa docs/ancres-projet/tsa-20261230-4.json --tsa-root docs/ancres-projet/tsa/freetsa-racine-2026-12-29.pem
+```
+
+**What this bundle is not.** It is not the ZetaOS system (the Layer, the Image, the shell); it is not a production release; the pure-Python route does not verify the log's ECDSA signatures (it says them "unverified").
+
+### Identity continuity
+
+`triade identity` carries the pre-signed rotation statement (`statement`, `revoke`, `verify` — verified by a third party with no secret, receipts included) and the threshold escrow of the identity seed (`escrow`, `restore --expect-pubkey`, `status`). The project's own statement and its receipts live under `docs/ancres-projet/`. Seventeen trials in `triade/tests/test_identity.py`.

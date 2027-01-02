@@ -1,0 +1,130 @@
+{
+ "agents": {
+  "executeur": {
+   "preuve": "agents/executeur-3.preuve.json",
+   "pubkey": "125e7ac5d9f5c1e58062c8136af1a84273a6375d3c73f324e0cf1c6df65815ba"
+  },
+  "generateur": {
+   "preuve": "agents/generateur-2.preuve.json",
+   "pubkey": "96505ee8c86cac2e14307a34e4c2bb12f0bd676abdcadb148b8b69e2066c99c7"
+  }
+ },
+ "ancres": [
+  "ancres/rekor/seg-00000001.json",
+  "ancres/rekor/seg-00000002.json",
+  "ancres/tsa/seg-00000001.json",
+  "ancres/tsa/seg-00000002.json"
+ ],
+ "cle_publique": "cle-publique-demo.hex",
+ "demo": "1.0.0",
+ "intentions": [
+  {
+   "essais": [
+    {
+     "decision": "refuse",
+     "refus": [
+      {
+       "agent": "generateur",
+       "id": "e0ad31e80ff17222",
+       "motif": "epreuves.echec · les épreuves gelées échouent (4 réussites, 1 échecs)",
+       "refus_preuve": "mediane-v1/refus-5.preuve.json",
+       "refus_seq": 5,
+       "sig": "3724254087929df570430b19da7b28945721c75dcbcf69ffe6a4cd336be11b22993c62dc9382ade8dc44cc447b404e60e7ef500d32e3b392bbf1435946b8bd0e"
+      }
+     ],
+     "verdict": {
+      "acte_preuve": "mediane-v1/acte-7.preuve.json",
+      "acte_seq": 7,
+      "agent": "executeur",
+      "hash": "9dc06645ae459fed6e4fed9358c839a5748bc1aa0f74e41958093158df2ca336",
+      "id": "c2238fd75e5b280a",
+      "preuve": "mediane-v1/verdict-6.preuve.json",
+      "seq": 6,
+      "sig": "7589960f78a3431640fdac3ced1d4294283a91e10c660026b4d9a0081a7a26244422bad58db854d34c6889f8445c3ed25665ef8e3c9b4b74210246424cac7104",
+      "type": "code.verdict"
+     }
+    },
+    {
+     "decision": "refuse",
+     "refus": [
+      {
+       "agent": "generateur",
+       "id": "72eca29758842c34",
+       "motif": "epreuves.echec · les épreuves gelées échouent (4 réussites, 1 échecs)",
+       "refus_preuve": "mediane-v1/refus-8.preuve.json",
+       "refus_seq": 8,
+       "sig": "e0270cbb4077fdf69086d60ebcafdae601ace96f7e9cf5b10b553b8c78bf422c1f072ee72560c7614ade5e6246e5c0c8f3ce43a494f03e80ccd84ff2e4d6720f"
+      }
+     ],
+     "verdict": {
+      "acte_preuve": "mediane-v1/acte-10.preuve.json",
+      "acte_seq": 10,
+      "agent": "executeur",
+      "hash": "9e72e59693d9d7167a486beedfbe8a0d2ae52c13cb4869720bf5a8d855d8b0a3",
+      "id": "cdd5dedf5a084105",
+      "preuve": "mediane-v1/verdict-9.preuve.json",
+      "seq": 9,
+      "sig": "f739c53d917fd0f8645e425e8dfefbd1e1fcd76a18995af93aac592ec5414064f04c2e1a28e56cf4cfdb0659a896f60b700613eee624c54cd3b5d7bd0103d60c",
+      "type": "code.verdict"
+     }
+    },
+    {
+     "decision": "refuse",
+     "refus": [
+      {
+       "agent": "generateur",
+       "id": "57e2cacaa786a586",
+       "motif": "epreuves.echec · les épreuves gelées échouent (4 réussites, 1 échecs)",
+       "refus_preuve": "mediane-v1/refus-11.preuve.json",
+       "refus_seq": 11,
+       "sig": "ed26e3d000626ee12cb866a2fdadbaedf1df9dc8fdc273eb0109394267657ea09938c68dcee9532d098d038d8b5a2ee4285db6ef0fa27d928ad56813715a3207"
+      }
+     ],
+     "verdict": {
+      "acte_preuve": "mediane-v1/acte-13.preuve.json",
+      "acte_seq": 13,
+      "agent": "executeur",
+      "hash": "fc2995f6845f3bf7dac9f330c7c9358c937d779c9f337b71cbac29e0fb775510",
+      "id": "988d494f8043780b",
+      "preuve": "mediane-v1/verdict-12.preuve.json",
+      "seq": 12,
+      "sig": "96f8b09e5565717f0a3aa383721eee63048aecc96b496b4995547858c40a5dd18c205a94ddbf1ef1736fe38a5986aef1f686bd293188b0ca000aeff1f72b5d05",
+      "type": "code.verdict"
+     }
+    },
+    {
+     "decision": "accepte",
+     "patch": {
+      "acte_preuve": "mediane-v1/acte-15.preuve.json",
+      "acte_seq": 15,
+      "agent": "generateur",
+      "hash": "5755e83c0f7c94b6efbabe5af7c4bd370b11c6beca0f88499cb658273a6386fb",
+      "id": "49e33d402f94f0be",
+      "preuve": "mediane-v1/patch-14.preuve.json",
+      "seq": 14,
+      "sig": "1b2782402959dfa9a7cb3f4a7caafccf974c776207de18e9c0771233ea5201d8065fb2088d149cadb1a0b137045747449412e6b39630b00d2c5c7f12e0c0ce07",
+      "type": "code.patch"
+     },
+     "verdict": {
+      "acte_preuve": "mediane-v1/acte-17.preuve.json",
+      "acte_seq": 17,
+      "agent": "executeur",
+      "hash": "cd458a629488cf08320db3cb70d313e4e990ce1d8d90291eb7cd2b190c4619a1",
+      "id": "6ff440fef287e9c1",
+      "preuve": "mediane-v1/verdict-16.preuve.json",
+      "seq": 16,
+      "sig": "8417fba7638345f765e9ed6be804910bc05820c99413bcae44b6d4edba5d4c2060f34b7ace402578f6e3022f591e35a6cb4a7bc9be92ea262523b4355a1a4508",
+      "type": "code.verdict"
+     }
+    }
+   ],
+   "hash": "530406215ffd81b6bf99bc2dbf9c312696b240b343f76eaeda4a741e8de5a0b3",
+   "id": "mediane-v1",
+   "preuve": "intention/mediane-v1-4.preuve.json",
+   "seq": 4
+  }
+ ],
+ "tsa_racine": "ancres/tsa-racine.pem",
+ "tsa_racine_sha256": "2151b61137ffa86bf664691ba67e7da0b19f98c758e3d228d5d8ebf27e044438",
+ "v": 1
+}

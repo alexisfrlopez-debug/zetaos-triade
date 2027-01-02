@@ -1,0 +1,80 @@
+{
+ "entry": {
+  "hash": "5755e83c0f7c94b6efbabe5af7c4bd370b11c6beca0f88499cb658273a6386fb",
+  "payload": {
+   "cible": "calculs.py",
+   "essai": 1,
+   "generation": {
+    "duree_ms": 13667,
+    "params": {
+     "max_tokens": 1024,
+     "seed": 0,
+     "temperature": "0"
+    },
+    "params_sha256": "7b399bdf2de37de71a69f0df835fb324897984aaeff147e522ccddf7b6828aaf"
+   },
+   "intention_hash": "530406215ffd81b6bf99bc2dbf9c312696b240b343f76eaeda4a741e8de5a0b3",
+   "intention_id": "mediane-v1",
+   "intention_seq": 4,
+   "modele": {
+    "etiquette": "reel",
+    "id": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "poids_fichier": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "poids_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "point_acces": "http://127.0.0.1:8080/v1",
+    "source": "http://127.0.0.1:8080/v1"
+   },
+   "patch": {
+    "contenu": "\"\"\"calculs — fonctions numériques simples · simple numeric functions.\"\"\"\n\n\ndef mediane(valeurs):\n    \"\"\"La médiane d'une liste de nombres · the median of a list of numbers.\"\"\"\n    if not valeurs:\n        raise ValueError(\"La liste est vide\")\n\n    valeurs.sort()\n    n = len(valeurs)\n    if n % 2 == 1:\n        return valeurs[n // 2]\n    else:\n        return (valeurs[n // 2 - 1] + valeurs[n // 2]) / 2\n",
+    "forme": "fichier-complet"
+   },
+   "patch_sha256": "010f99810a3e4329f0e9e15c65e5a938591a182376121e027dbc7491e4a1ec2c",
+   "schema": "zetaos-demo/patch/v1",
+   "tokens": {
+    "completion": 118,
+    "prompt": 323,
+    "total": 441
+   }
+  },
+  "prev": "404b874f456af63f5070936ce9b206047c8f422581b95ff4df05f10ac1e89cd8",
+  "seq": 14,
+  "stream": "code:mediane-v1",
+  "ts": "2027-01-02T00:43:10.705472Z",
+  "type": "code.patch"
+ },
+ "manifest": {
+  "algo": "ed25519",
+  "bytes": 4131,
+  "entries": 4,
+  "first_hash": "5755e83c0f7c94b6efbabe5af7c4bd370b11c6beca0f88499cb658273a6386fb",
+  "first_seq": 14,
+  "hash": "af9b1c0db3e28083b5a45be59deb3115a5d9fd7246df407b82ccc47c8ed3974b",
+  "last_hash": "279a49cd1eb73e76f60a0ea61d5a7e0ec3b955538a55a9840fa82b9247d48bb6",
+  "last_seq": 17,
+  "merkle_root": "46511b8645df6fa0765732801df759f4a8a3d9b740f01bf04eb937280afdef13",
+  "prev_manifest": "901a80d4ebd31b49d23e6c98398a61418ab043677ce9cbe728c2259071ac3517",
+  "reason": "manual",
+  "sealed_at": "2027-01-02T00:43:10.968498Z",
+  "seg": 2,
+  "sha256": "9f1abb06e63f28cedab45240523574a9ecacb202364a6dd418cb451f48538bf6",
+  "sig": "7d1885e78a284b0c676caa76d0b90635d3096fe666b86952d9fc891378125347b4324d4ba6e454b6364848e0cc94d4ed7e1a51198e99427dac900766b7c44901",
+  "v": 2
+ },
+ "manifest_chain": [
+  "901a80d4ebd31b49d23e6c98398a61418ab043677ce9cbe728c2259071ac3517",
+  "af9b1c0db3e28083b5a45be59deb3115a5d9fd7246df407b82ccc47c8ed3974b"
+ ],
+ "merkle_path": [
+  {
+   "hash": "3437454d613083c182ab6c1a2ab26e8e305ca902de3c38c5fcdfa992c4e5af75",
+   "side": "R"
+  },
+  {
+   "hash": "c23999e62419466058940096b060371c72ee53ee676ddb74be540389da0c53a0",
+   "side": "R"
+  }
+ ],
+ "seg": 2,
+ "seq": 14,
+ "v": 2
+}

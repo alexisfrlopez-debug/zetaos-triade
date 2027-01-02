@@ -1,0 +1,63 @@
+{
+ "entry": {
+  "hash": "404b874f456af63f5070936ce9b206047c8f422581b95ff4df05f10ac1e89cd8",
+  "payload": {
+   "agent": "executeur",
+   "entry_seq": 12,
+   "id": "988d494f8043780b",
+   "nonce": "d1ec633248827f89b4adfbef2e69dce9",
+   "pseq": 3,
+   "sig": "96f8b09e5565717f0a3aa383721eee63048aecc96b496b4995547858c40a5dd18c205a94ddbf1ef1736fe38a5986aef1f686bd293188b0ca000aeff1f72b5d05",
+   "stream": "code:mediane-v1",
+   "type": "code.verdict"
+  },
+  "prev": "fc2995f6845f3bf7dac9f330c7c9358c937d779c9f337b71cbac29e0fb775510",
+  "seq": 13,
+  "stream": "proposals",
+  "ts": "2027-01-02T00:42:14.202199Z",
+  "type": "proposal.countersigned"
+ },
+ "manifest": {
+  "algo": "ed25519",
+  "bytes": 12375,
+  "entries": 13,
+  "first_hash": "48847a32435461c8bf9e813d77994a8580ae8f7e85ae0e42870cfa5cb1c82fdf",
+  "first_seq": 1,
+  "hash": "901a80d4ebd31b49d23e6c98398a61418ab043677ce9cbe728c2259071ac3517",
+  "last_hash": "404b874f456af63f5070936ce9b206047c8f422581b95ff4df05f10ac1e89cd8",
+  "last_seq": 13,
+  "merkle_root": "36f1cc558e50388a0f9a96075c992a1f620c031ce4f88f2c854b6ac188027810",
+  "prev_manifest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "reason": "manual",
+  "sealed_at": "2027-01-02T00:42:14.331542Z",
+  "seg": 1,
+  "sha256": "ed95351004306f7ed8a7557e2d883b3bd10557fef7484d0530d1cbcb7d10220b",
+  "sig": "aec13aa045a586bc4f599be54aab2853664d6bbf55baeaedd8a0b1b1943e590bb6282280071e7e486ed77d9f66838089cd8c3deab317af1de8188a111577be0b",
+  "v": 2
+ },
+ "manifest_chain": [
+  "901a80d4ebd31b49d23e6c98398a61418ab043677ce9cbe728c2259071ac3517",
+  "af9b1c0db3e28083b5a45be59deb3115a5d9fd7246df407b82ccc47c8ed3974b"
+ ],
+ "merkle_path": [
+  {
+   "hash": "06897d8f31d1d3b70a507d25ca797c9eb57a32147c00e71aed40751eb588de49",
+   "side": "R"
+  },
+  {
+   "hash": "9d6ad80a21714a31d3cf792d0a736198ad7a38ed55c0ac277698e87dc9b89559",
+   "side": "R"
+  },
+  {
+   "hash": "b7c20e977f71be19062f39467f4c0145d11997d9c68941420078bb53062208e0",
+   "side": "L"
+  },
+  {
+   "hash": "c719edc619dbd1f81043e9c65874bf007fa4cd34d8d1c2bd3bc6d93060ecd31c",
+   "side": "L"
+  }
+ ],
+ "seg": 1,
+ "seq": 13,
+ "v": 2
+}

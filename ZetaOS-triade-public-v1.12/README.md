@@ -1,4 +1,4 @@
-# ZetaOS — le cœur TRIADE réutilisable · the reusable TRIADE core (v1.11 du paquet public · of the public bundle)
+# ZetaOS — le cœur TRIADE réutilisable · the reusable TRIADE core (v1.12 du paquet public · of the public bundle)
 
 *(bilingue ; en cas de divergence, la version française prévaut · bilingual; should the two versions diverge, the French version prevails)*
 
@@ -23,6 +23,15 @@ PYTHONPATH=triade python3 -m triade init --home ~/triade-demo && PYTHONPATH=tria
 PYTHONPATH=triade python3 -m triade verify --against-log docs/ancres-projet/rekor-20261230-4.json --rekor https://rekor.sigstore.dev
 PYTHONPATH=triade python3 -m triade verify --against-tsa docs/ancres-projet/tsa-20261230-4.json --tsa-root docs/ancres-projet/tsa/freetsa-racine-2026-12-29.pem
 ```
+
+**Éprouver la démonstration de la boucle de code gouvernée (depuis la v1.12).** `demo/boucle-code/transcript/20270102-004255-modele-reel/extrait/` est l'extrait public d'une boucle complète jouée à modèle réel sur un domicile de démonstration : intention gelée, patch proposé par un agent inscrit, verdict d'un exécuteur scripté en bac, jugement du porteur, deux segments scellés — chacun ancré au registre Rekor et horodaté par l'autorité de temps (racine épinglée dans l'extrait). Un tiers relie intention → patch → verdict → reçus depuis ce seul dossier, sans secret et sans accès au dépôt privé :
+
+```bash
+python3 -I demo/boucle-code/verif-tiers.py demo/boucle-code/transcript/20270102-004255-modele-reel/extrait --sans-rust   # sans le binaire Rust : reçus Rekor dits « non vérifiés » (code 3)
+cd triade-rs && cargo build --release && cd .. && python3 -I demo/boucle-code/verif-tiers.py demo/boucle-code/transcript/20270102-004255-modele-reel/extrait --triade-rs triade-rs/target/release/triade-rs   # reçus vérifiés hors ligne (code 0)
+```
+
+Attendu : `vérification d'un tiers : VERTE`, quinze contrôles, une boucle complète. La démonstration tourne en mode mono-porteur : la contresignature est une preuve de double signature, pas celle d'un regard humain ; son journal est celui d'un domicile de démonstration, jamais celui du projet.
 
 **Ce que ce paquet n'est pas.** Il n'est pas le système ZetaOS (la Couche, l'Image, le shell) ; il n'est pas une version de production ; la voie Python pur ne vérifie pas les signatures ECDSA du registre (elle les dit « non vérifiées »).
 
@@ -51,6 +60,15 @@ PYTHONPATH=triade python3 -m triade init --home ~/triade-demo && PYTHONPATH=tria
 PYTHONPATH=triade python3 -m triade verify --against-log docs/ancres-projet/rekor-20261230-4.json --rekor https://rekor.sigstore.dev
 PYTHONPATH=triade python3 -m triade verify --against-tsa docs/ancres-projet/tsa-20261230-4.json --tsa-root docs/ancres-projet/tsa/freetsa-racine-2026-12-29.pem
 ```
+
+**Prove the governed code loop's demonstration (since v1.12).** `demo/boucle-code/transcript/20270102-004255-modele-reel/extrait/` is the public extract of a complete loop played with a real model on a demonstration home: a frozen intent, a patch proposed by a registered agent, the verdict of a scripted executor in a sandbox, the bearer's judgement, two sealed segments — each one anchored at the Rekor log and timestamped by the time authority (the pinned root is in the extract). A third party binds intent → patch → verdict → receipts from this folder alone, without a secret and without access to the private repository:
+
+```bash
+python3 -I demo/boucle-code/verif-tiers.py demo/boucle-code/transcript/20270102-004255-modele-reel/extrait --sans-rust   # without the Rust binary: Rekor receipts said "unverified" (code 3)
+cd triade-rs && cargo build --release && cd .. && python3 -I demo/boucle-code/verif-tiers.py demo/boucle-code/transcript/20270102-004255-modele-reel/extrait --triade-rs triade-rs/target/release/triade-rs   # receipts verified offline (code 0)
+```
+
+Expected: `vérification d'un tiers : VERTE`, fifteen checks, one complete loop. The demonstration runs in single-bearer mode: the countersignature is a proof of double signature, not of a human glance; its journal is a demonstration home's, never the project's.
 
 **What this bundle is not.** It is not the ZetaOS system (the Layer, the Image, the shell); it is not a production release; the pure-Python route does not verify the log's ECDSA signatures (it says them "unverified").
 

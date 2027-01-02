@@ -11,7 +11,7 @@
 ## 0:00 — Ouvrir le paquet · Open the bundle
 
 ```bash
-cd ZetaOS-triade-public-v1.11        # le dossier décompressé · the unzipped folder
+cd ZetaOS-triade-public-v1.12        # le dossier décompressé · the unzipped folder
 export PYTHONPATH=triade            # le cœur est un paquet Python sans dépendance · the core is a dependency-free Python package
 python3 -m triade --help | head -5  # la ligne de commande répond · the command line answers
 ```
@@ -138,9 +138,11 @@ rm -rf ~/triade-demo /tmp/proof.json /tmp/pubkey.txt
 - **Sessions IA effaçables** : `triade session create|turn|destroy` — chiffrées par session, effacées par destruction de clé, certificat d'effacement au journal.
 - **La seconde implantation** : `triade-rs/` (Rust) tient la même suite de conformité, octet pour octet — `cd triade-rs && cargo test`.
 - **La spécification** : `triade/SPEC-v2.md` (format 2, gelé ; en cas de divergence la version française prévaut).
+- **Éprouver la démonstration de la boucle de code gouvernée** (depuis la v1.12) : `python3 -I demo/boucle-code/verif-tiers.py demo/boucle-code/transcript/20270102-004255-modele-reel/extrait --sans-rust` relie intention → patch → verdict → reçus depuis le seul extrait public (reçus Rekor dits « non vérifiés » sans le binaire Rust ; `--triade-rs triade-rs/target/release/triade-rs` après `cargo build --release` les vérifie).
 
 - **Keys never leave the home**; the identity seed is escrowed in shares (Shamir, 2 of 3) **off** machine: `python3 -m triade identity escrow --help`.
 - **Anchor at a third party**: `triade anchor --rekor` lays the signed manifest at the public transparency log (Sigstore Rekor); `--tsa` has it timestamped (RFC 3161). A third party verifies without trusting you: `triade verify --against-log`, `--against-tsa`.
 - **Erasable AI sessions**: `triade session create|turn|destroy` — encrypted per session, erased by key destruction, an erasure certificate in the journal.
 - **The second implementation**: `triade-rs/` (Rust) holds the same conformity suite, byte for byte — `cd triade-rs && cargo test`.
 - **The specification**: `triade/SPEC-v2.md` (format 2, frozen; should the two versions diverge, the French prevails).
+- **Prove the governed code loop's demonstration** (since v1.12): `python3 -I demo/boucle-code/verif-tiers.py demo/boucle-code/transcript/20270102-004255-modele-reel/extrait --sans-rust` binds intent → patch → verdict → receipts from the public extract alone (Rekor receipts said "unverified" without the Rust binary; `--triade-rs triade-rs/target/release/triade-rs` after `cargo build --release` verifies them).

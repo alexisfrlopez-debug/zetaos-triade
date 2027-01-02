@@ -1,4 +1,4 @@
-# ZetaOS — le cœur TRIADE réutilisable · the reusable TRIADE core (v1.11 du paquet public · of the public bundle)
+# ZetaOS — le cœur TRIADE réutilisable · the reusable TRIADE core (v1.12 du paquet public · of the public bundle)
 
 *(bilingue ; en cas de divergence, la version française prévaut · bilingual; should the two versions diverge, the French version prevails)*
 

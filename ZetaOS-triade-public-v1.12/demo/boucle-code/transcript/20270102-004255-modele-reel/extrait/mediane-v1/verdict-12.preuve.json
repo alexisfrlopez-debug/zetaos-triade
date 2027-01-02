@@ -1,0 +1,100 @@
+{
+ "entry": {
+  "hash": "fc2995f6845f3bf7dac9f330c7c9358c937d779c9f337b71cbac29e0fb775510",
+  "payload": {
+   "environnement": {
+    "bac": "chroot-userns",
+    "bac_capacites": "tombées à l'exécution",
+    "bac_domicile": "invisible",
+    "bac_ecriture": "aucune (RLIMIT_FSIZE = 0)",
+    "bac_reseau": "ferme",
+    "machine": "x86_64",
+    "noyau": "5.10.134-013.16.2.kangaroo.al8.x86_64",
+    "python_bac": "/usr/bin/python3.13",
+    "residu_systeme_fichiers": "système de fichiers superposé de conteneur — dit · container overlay filesystem — told"
+   },
+   "executeur": {
+    "script": "executeur.py",
+    "version": "1.0.0"
+   },
+   "intention_hash": "530406215ffd81b6bf99bc2dbf9c312696b240b343f76eaeda4a741e8de5a0b3",
+   "intention_id": "mediane-v1",
+   "intention_seq": 4,
+   "patch_id": "57e2cacaa786a586",
+   "patch_sha256": "c118a10691296e33fff00245b1295749e482a9d1b41d79abc47d4ea7daef2d34",
+   "patch_sig": "ed26e3d000626ee12cb866a2fdadbaedf1df9dc8fdc273eb0109394267657ea09938c68dcee9532d098d038d8b5a2ee4285db6ef0fa27d928ad56813715a3207",
+   "schema": "zetaos-demo/verdict/v1",
+   "verdict": {
+    "code_sortie": 1,
+    "duree_ms": 221,
+    "echecs": [],
+    "erreurs": [
+     "test_C5_erreur_si_vide"
+    ],
+    "nb_epreuves": 5,
+    "ok": false,
+    "refus": "epreuves.echec",
+    "refus_args": [
+     4,
+     1
+    ],
+    "reussites": [
+     "test_C1_effectif_impair",
+     "test_C2_effectif_pair",
+     "test_C3_ordre_indifferent",
+     "test_C4_flottants"
+    ],
+    "sortie_fin": "FAILED (errors=1)",
+    "sortie_sha256": "1d7b1f0110aa51d20a2e350822b49cb75b84fd7cd93697629f7860f976cb5735"
+   }
+  },
+  "prev": "06a7b309dafad602cca912eb9a69cda666da788c7c56f5356a05a849fc567ead",
+  "seq": 12,
+  "stream": "code:mediane-v1",
+  "ts": "2027-01-02T00:42:14.201880Z",
+  "type": "code.verdict"
+ },
+ "manifest": {
+  "algo": "ed25519",
+  "bytes": 12375,
+  "entries": 13,
+  "first_hash": "48847a32435461c8bf9e813d77994a8580ae8f7e85ae0e42870cfa5cb1c82fdf",
+  "first_seq": 1,
+  "hash": "901a80d4ebd31b49d23e6c98398a61418ab043677ce9cbe728c2259071ac3517",
+  "last_hash": "404b874f456af63f5070936ce9b206047c8f422581b95ff4df05f10ac1e89cd8",
+  "last_seq": 13,
+  "merkle_root": "36f1cc558e50388a0f9a96075c992a1f620c031ce4f88f2c854b6ac188027810",
+  "prev_manifest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "reason": "manual",
+  "sealed_at": "2027-01-02T00:42:14.331542Z",
+  "seg": 1,
+  "sha256": "ed95351004306f7ed8a7557e2d883b3bd10557fef7484d0530d1cbcb7d10220b",
+  "sig": "aec13aa045a586bc4f599be54aab2853664d6bbf55baeaedd8a0b1b1943e590bb6282280071e7e486ed77d9f66838089cd8c3deab317af1de8188a111577be0b",
+  "v": 2
+ },
+ "manifest_chain": [
+  "901a80d4ebd31b49d23e6c98398a61418ab043677ce9cbe728c2259071ac3517",
+  "af9b1c0db3e28083b5a45be59deb3115a5d9fd7246df407b82ccc47c8ed3974b"
+ ],
+ "merkle_path": [
+  {
+   "hash": "7975d163c14797dd0f5893bc444a59ed200f1a47b3b301b4fa808ce93d8f6189",
+   "side": "L"
+  },
+  {
+   "hash": "01b637144808a901abd8a4775829f75f8a49185366b11eb6b9a5c59e7ab72006",
+   "side": "L"
+  },
+  {
+   "hash": "ae654b48702c30ec733193eb8878d37cbdd82e97a76641965462ccf1b44fc9ca",
+   "side": "R"
+  },
+  {
+   "hash": "c719edc619dbd1f81043e9c65874bf007fa4cd34d8d1c2bd3bc6d93060ecd31c",
+   "side": "L"
+  }
+ ],
+ "seg": 1,
+ "seq": 12,
+ "v": 2
+}

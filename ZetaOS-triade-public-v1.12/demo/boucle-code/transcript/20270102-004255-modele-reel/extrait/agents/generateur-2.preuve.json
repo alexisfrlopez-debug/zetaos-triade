@@ -1,0 +1,65 @@
+{
+ "entry": {
+  "hash": "466d18302dd3a6b1d972eafe44bc800d6f74b0eec3359476c3d81f94f3dd1eb9",
+  "payload": {
+   "agent": "generateur",
+   "bytes_per_hour": 1048576,
+   "entries_per_hour": 60,
+   "max_payload_bytes": 65536,
+   "pubkey": "96505ee8c86cac2e14307a34e4c2bb12f0bd676abdcadb148b8b69e2066c99c7",
+   "revoked": null,
+   "streams": null,
+   "types": [
+    "code.patch"
+   ]
+  },
+  "prev": "48847a32435461c8bf9e813d77994a8580ae8f7e85ae0e42870cfa5cb1c82fdf",
+  "seq": 2,
+  "stream": "proposals",
+  "ts": "2027-01-02T00:40:23.431823Z",
+  "type": "agent.registered"
+ },
+ "manifest": {
+  "algo": "ed25519",
+  "bytes": 12375,
+  "entries": 13,
+  "first_hash": "48847a32435461c8bf9e813d77994a8580ae8f7e85ae0e42870cfa5cb1c82fdf",
+  "first_seq": 1,
+  "hash": "901a80d4ebd31b49d23e6c98398a61418ab043677ce9cbe728c2259071ac3517",
+  "last_hash": "404b874f456af63f5070936ce9b206047c8f422581b95ff4df05f10ac1e89cd8",
+  "last_seq": 13,
+  "merkle_root": "36f1cc558e50388a0f9a96075c992a1f620c031ce4f88f2c854b6ac188027810",
+  "prev_manifest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "reason": "manual",
+  "sealed_at": "2027-01-02T00:42:14.331542Z",
+  "seg": 1,
+  "sha256": "ed95351004306f7ed8a7557e2d883b3bd10557fef7484d0530d1cbcb7d10220b",
+  "sig": "aec13aa045a586bc4f599be54aab2853664d6bbf55baeaedd8a0b1b1943e590bb6282280071e7e486ed77d9f66838089cd8c3deab317af1de8188a111577be0b",
+  "v": 2
+ },
+ "manifest_chain": [
+  "901a80d4ebd31b49d23e6c98398a61418ab043677ce9cbe728c2259071ac3517",
+  "af9b1c0db3e28083b5a45be59deb3115a5d9fd7246df407b82ccc47c8ed3974b"
+ ],
+ "merkle_path": [
+  {
+   "hash": "15ed17b3273132800b14932da9507c7769e9091c20a483b0e16f258bc14a8c43",
+   "side": "L"
+  },
+  {
+   "hash": "8ba9041737aee27c6b87b2444edf51b4384a3e9bdfcda8b6c8ee28d9bf37f7cc",
+   "side": "R"
+  },
+  {
+   "hash": "239ac588b1a53e6933064fb74ca81fa909408346630100959d316a4f0e45b556",
+   "side": "R"
+  },
+  {
+   "hash": "520e5ce2ba663eb0e9c1b05717876d0b51796b38a8e00a8383a62d9e44187b7b",
+   "side": "R"
+  }
+ ],
+ "seg": 1,
+ "seq": 2,
+ "v": 2
+}

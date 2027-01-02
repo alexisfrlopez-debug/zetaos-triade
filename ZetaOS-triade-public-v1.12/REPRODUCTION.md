@@ -92,6 +92,20 @@ aujourd'hui : le pont avec un faux moteur épinglé (la ligne de commande, l'ord
 reçus marqués factices), le refus d'un binaire en écart d'empreinte, et le `verify` du vrai
 binaire en lecture seule sur les fixtures publics (ci-dessus).
 
+### Le premier déroulé de la chaîne (2027-01-03, `main` 39efadf, run 53335752847)
+
+- **`ubuntu-latest` : vert** — construction, épreuves du crate, conformité (`ok: true`, 42 gelés
+  tenus sur 77), test du pont avec le binaire construit, `SHA256SUMS` en artefact. L'empreinte du
+  binaire de la machine de GitHub diffère de la nôtre (`e97bf41b…` contre `0c1a8178…`) : deux
+  machines, deux octets — attendu, et pourquoi l'identité d'octets ne se revendique qu'entre
+  constructions d'une même machine.
+- **`windows-latest` : rouge, à la construction** — et la cause n'est pas la chaîne : le cœur
+  `triade-rs` 0.3.0 emploie, dans cinq fichiers (`write.rs`, `proposals.rs`, `sessions.rs`,
+  `backup.rs`, `journal.rs`), des interfaces propres à Unix (modes de permission, descripteurs
+  bruts — 33 lignes), pour l'essentiel dans la voie d'écriture gouvernée. **Aucun `triade-rs.exe`
+  ne peut naître sans un portage du cœur**, qui est un chantier à part ; la tâche Windows restera
+  rouge, dite telle, jusqu'alors.
+
 ### Ce que fait la chaîne d'intégration
 
 Sur chaque demande de fusion qui touche ces dossiers, et sur chaque étiquette
@@ -194,6 +208,18 @@ public Python core (the same option gates Zeta's internal trial). What is tested
 today: the bridge with a pinned fake engine (the command line, the order, the receipts
 marked as fake), the refusal of a binary whose hash differs from its pin, and the real
 binary's `verify` read-only on the public fixtures (above).
+
+### The chain's first run (2027-01-03, `main` 39efadf, run 53335752847)
+
+- **`ubuntu-latest`: green** — build, the crate's tests, conformity (`ok: true`, 42 frozen held
+  out of 77), the bridge test with the built binary, `SHA256SUMS` as an artifact. The binary's
+  hash on GitHub's machine differs from ours (`e97bf41b…` against `0c1a8178…`): two machines,
+  two binaries — expected, and why byte identity is claimed only between builds of one machine.
+- **`windows-latest`: red, at the build step** — and the cause is not the chain: the
+  `triade-rs` 0.3.0 core uses, in five files (`write.rs`, `proposals.rs`, `sessions.rs`,
+  `backup.rs`, `journal.rs`), Unix-only interfaces (permission modes, raw descriptors — 33
+  lines), mostly in the governed write path. **No `triade-rs.exe` can exist without porting the
+  core**, which is a work item of its own; the Windows job stays red, said as such, until then.
 
 ### What the integration chain does
 

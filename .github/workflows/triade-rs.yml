@@ -1,0 +1,123 @@
+# triade-rs.yml — la chaîne de REPRODUCTION de triade-rs · the reproduction chain of triade-rs
+#
+# Français — Construit le cœur Rust depuis les sources PUBLIQUES (verrouCargo.lock imposé), joue
+#   les épreuves du crate et la suite gelée de conformité, éprouve le pont Zeta avec le binaire
+#   construit, et publie un SHA256SUMS à noms nus — le format que le pont épingle. Sur une étiquette
+#   `triade-rs-v*`, les binaires et la somme vont en parution : c'est de là que le binaire doit
+#   provenir (jamais d'une pièce jointe, jamais d'une copie de poste).
+#   Les actions sont épinglées par empreinte de commit ; la chaîne d'outil Rust est épinglée aussi.
+#   AUCUNE clé n'est créée ici : l'épreuve du vrai journal (TRIADE_RS_JETABLE) n'est pas jouée en CI.
+# English — Builds the Rust core from the PUBLIC sources (Cargo.lock enforced), runs the crate's
+#   tests and the frozen conformity suite, exercises the Zeta bridge with the built binary, and
+#   publishes a bare-named SHA256SUMS — the very format the bridge pins. On a `triade-rs-v*` tag,
+#   binaries and sums are attached to a release: that is where the binary must come from.
+#   Actions are pinned by commit hash; the Rust toolchain is pinned too. NO key is created here.
+name: triade-rs — build, conformity, SHA256SUMS
+
+on:
+  push:
+    tags: ["triade-rs-v*"]
+  pull_request:
+    paths:
+      - "ZetaOS-triade-public-v1.12/triade-rs/**"
+      - "ZetaOS-triade-public-v1.12/conformity/**"
+      - "ZetaOS-triade-public-v1.12/pont-zeta/**"
+      - "ZetaOS-triade-public-v1.12/tests-zeta/**"
+      - ".github/workflows/triade-rs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CHAINE_RUST: "1.101.0"      # la chaîne épinglée · the pinned toolchain
+  KIT: ZetaOS-triade-public-v1.12
+
+jobs:
+  build:
+    name: ${{ matrix.os }} · ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc,    binaire: triade-rs.exe }
+          - { os: ubuntu-latest,   target: x86_64-unknown-linux-gnu, binaire: triade-rs }
+    env:
+      CARGO_INCREMENTAL: "0"
+      RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=.
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/ZetaOS-triade-public-v1.12/triade-rs
+    steps:
+      - name: La source, au commit
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10   # v6.0.3
+      - name: La chaîne d'outil, épinglée
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1   # master, l'entrée toolchain
+        with:
+          toolchain: ${{ env.CHAINE_RUST }}
+          targets: ${{ matrix.target }}
+      - name: La chaîne se dit (la fiche d'environnement naît ici, jamais tapée)
+        run: |
+          rustc --version --verbose
+          cargo --version
+      - name: Construire — le verrou du Cargo.lock imposé
+        run: cargo build --release --locked
+      - name: Les épreuves du crate
+        run: cargo test --locked
+      - name: La suite gelée de conformité, tenue depuis le binaire
+        run: ./target/release/${{ matrix.binaire }} conformity --vectors ../conformity/vectors
+        shell: bash
+      - name: Le SHA256SUMS du binaire (nom nu : la ligne que le pont épingle)
+        run: |
+          cd target/release
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            h=$(powershell -NoProfile -Command "(Get-FileHash -Algorithm SHA256 '${{ matrix.binaire }}').Hash.ToLower()")
+          else
+            h=$(sha256sum '${{ matrix.binaire }}' | cut -d' ' -f1)
+          fi
+          printf '%s  %s\n' "$h" '${{ matrix.binaire }}' > SHA256SUMS
+          cat SHA256SUMS
+        shell: bash
+      - name: Le pont Zeta, éprouvé avec le binaire construit (aucune clé créée)
+        run: |
+          node ../tests-zeta/test-pont-zeta.js
+          TRIADE_RS="$PWD/target/release/${{ matrix.binaire }}" TRIADE_RS_SUMS="$PWD/target/release/SHA256SUMS" node ../tests-zeta/test-pont-zeta.js
+        shell: bash
+      - name: Le binaire et sa somme partent en artefact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: triade-rs-${{ matrix.target }}
+          path: |
+            ${{ github.workspace }}/ZetaOS-triade-public-v1.12/triade-rs/target/release/${{ matrix.binaire }}
+            ${{ github.workspace }}/ZetaOS-triade-public-v1.12/triade-rs/target/release/SHA256SUMS
+          if-no-files-found: error
+
+  parution:
+    name: La parution (sur étiquette triade-rs-v*)
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/triade-rs-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Les deux binaires
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
+        with:
+          pattern: triade-rs-*
+          path: parution
+      - name: Un seul SHA256SUMS, à noms nus — la ligne de chaque plateforme
+        run: |
+          cd parution
+          find . -name SHA256SUMS -exec cat {} + | sort -k2 > SHA256SUMS
+          find . -name 'triade-rs*' -type f -exec cp {} . \;
+          rm -rf triade-rs-x86_64-pc-windows-msvc triade-rs-x86_64-unknown-linux-gnu
+          cat SHA256SUMS
+          ls -l
+      - name: La parution reçoit les binaires et la somme
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5   # v3.1.1
+        with:
+          files: |
+            parution/triade-rs
+            parution/triade-rs.exe
+            parution/SHA256SUMS
